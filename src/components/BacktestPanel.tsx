@@ -8,6 +8,7 @@ import type {
   Candle,
 } from '../types/trading';
 import { runHistoricalBacktest } from '../utils/backtest';
+import { fetchBybitKline } from '../utils/bybitPublicApi';
 import { formatPrice } from '../utils/indicators';
 
 interface BacktestPanelProps {
@@ -55,10 +56,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
   const fetchDeepHistory = async () => {
     setLoadingHistory(true);
     try {
-      const res = await fetch(
-        `/api/bybit/kline?category=${category}&symbol=${symbol}&interval=${interval}&limit=500`
-      );
-      const data = await res.json();
+      const data = await fetchBybitKline(category, symbol, interval, 500);
       if (data.ok && Array.isArray(data.candles)) {
         setHistoryCandles(data.candles);
       }

@@ -18,6 +18,8 @@ import type {
   PriceAlert,
 } from './types/trading';
 import { formatPrice } from './utils/indicators';
+import { isBackendProxyAvailable } from './utils/bybitPublicApi';
+import { buildLocalStrategyFallback } from './utils/quantFallback';
 import { playAlertChime } from './utils/soundAlert';
 
 const PAPER_POSITIONS_KEY = 'bybit_pulse_paper_positions_v1';
@@ -169,7 +171,37 @@ export default function App() {
       setAnalyzing(true);
       setAiError(null);
 
+      const maxLev = category === 'spot' ? 1 : instrument?.maxLeverage ?? 50;
+      const obSummary = {
+        spreadPct: orderbook.spreadPct,
+        imbalancePct: orderbook.imbalancePct,
+      };
+
+      const applyLocalFallback = () => {
+        const localStrategy = buildLocalStrategyFallback({
+          symbol,
+          category,
+          interval,
+          triggerReason,
+          currentPrice,
+          indicators,
+          orderbookSummary: obSummary,
+          takerFlowSummary: takerFlow,
+          mtfSummaries,
+          maxLeverage: maxLev,
+        });
+        setStrategy(localStrategy);
+        lastAnalyzedPriceRef.current = currentPrice;
+        lastAnalyzedAtRef.current = Date.now();
+        lastAnalyzedKeyRef.current = `${category}:${symbol}:${interval}`;
+      };
+
       try {
+        if (!isBackendProxyAvailable()) {
+          applyLocalFallback();
+          return;
+        }
+
         const res = await fetch('/api/ai/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -181,28 +213,32 @@ export default function App() {
             currentPrice,
             ticker24h: activeTicker,
             indicators,
-            orderbookSummary: {
-              spreadPct: orderbook.spreadPct,
-              imbalancePct: orderbook.imbalancePct,
-            },
+            orderbookSummary: obSummary,
             takerFlowSummary: takerFlow,
             recentCandles: candles.slice(-35),
             mtfSummaries,
-            maxLeverage: category === 'spot' ? 1 : instrument?.maxLeverage ?? 50,
+            maxLeverage: maxLev,
           }),
         });
 
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json') || res.status === 404) {
+          applyLocalFallback();
+          return;
+        }
+
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Gagal memproses analisis AI');
+          applyLocalFallback();
+          return;
         }
 
         setStrategy(data.strategy);
         lastAnalyzedPriceRef.current = currentPrice;
         lastAnalyzedAtRef.current = Date.now();
         lastAnalyzedKeyRef.current = `${category}:${symbol}:${interval}`;
-      } catch (err) {
-        setAiError(err instanceof Error ? err.message : 'Terjadi kesalahan saat analisis AI');
+      } catch {
+        applyLocalFallback();
       } finally {
         analyzingRef.current = false;
         setAnalyzing(false);

@@ -13,6 +13,15 @@ import type {
   WsConnectionStatus,
 } from '../types/trading';
 import { computeIndicatorSnapshot } from '../utils/indicators';
+import {
+  fetchAllBybitOptions,
+  fetchAllBybitTickers,
+  fetchBybitInstrumentSpec,
+  fetchBybitKline,
+  fetchBybitMtfSummaries,
+  fetchBybitOrderbook,
+  fetchBybitTrades,
+} from '../utils/bybitPublicApi';
 
 function getWsEndpoints(category: BybitCategory): string[] {
   return [
@@ -118,8 +127,7 @@ export function useBybitMarket(
     if (loadingTickersRef.current) return;
     loadingTickersRef.current = true;
     try {
-      const res = await fetch('/api/bybit/tickers?category=all');
-      const data = await res.json();
+      const data = await fetchAllBybitTickers();
       if (data.ok && Array.isArray(data.tickers)) {
         setTickers(data.tickers);
         if (data.counts) {
@@ -144,13 +152,13 @@ export function useBybitMarket(
 
   const loadOptions = useCallback(async () => {
     try {
-      const res = await fetch('/api/bybit/options');
-      const data = await res.json();
+      const data = await fetchAllBybitOptions();
       if (data.ok && Array.isArray(data.options)) {
-        setOptionTickers(data.options);
-        setTickerCounts((prev) => ({ ...prev, option: data.options.length }));
+        const optionList = data.options;
+        setOptionTickers(optionList);
+        setTickerCounts((prev) => ({ ...prev, option: optionList.length }));
         if (category === 'option') {
-          const match = data.options.find((t: TickerInfo) => t.symbol === symbol);
+          const match = optionList.find((t: TickerInfo) => t.symbol === symbol);
           if (match) setActiveTicker(match);
         }
       }
@@ -172,20 +180,12 @@ export function useBybitMarket(
     setMarketError(null);
 
     try {
-      const [klineRes, obRes, tradesRes, instRes, mtfRes] = await Promise.all([
-        fetch(`/api/bybit/kline?category=${category}&symbol=${symbol}&interval=${interval}&limit=250`),
-        fetch(`/api/bybit/orderbook?category=${category}&symbol=${symbol}&limit=25`),
-        fetch(`/api/bybit/trades?category=${category}&symbol=${symbol}&limit=40`),
-        fetch(`/api/bybit/instruments?category=${category}&symbol=${symbol}`),
-        fetch(`/api/bybit/mtf?category=${category}&symbol=${symbol}`),
-      ]);
-
       const [klineData, obData, tradesData, instData, mtfData] = await Promise.all([
-        klineRes.json(),
-        obRes.json(),
-        tradesRes.json(),
-        instRes.json(),
-        mtfRes.json(),
+        fetchBybitKline(category, symbol, interval, 250),
+        fetchBybitOrderbook(category, symbol, 25),
+        fetchBybitTrades(category, symbol, 40),
+        fetchBybitInstrumentSpec(category, symbol),
+        fetchBybitMtfSummaries(category, symbol),
       ]);
 
       if (!klineData.ok) {
@@ -259,15 +259,10 @@ export function useBybitMarket(
       restPollTimer = setInterval(async () => {
         if (disposed) return;
         try {
-          const [kRes, obRes, tRes] = await Promise.all([
-            fetch(`/api/bybit/kline?category=${category}&symbol=${symbol}&interval=${interval}&limit=5`),
-            fetch(`/api/bybit/orderbook?category=${category}&symbol=${symbol}&limit=20`),
-            fetch(`/api/bybit/trades?category=${category}&symbol=${symbol}&limit=20`),
-          ]);
           const [kData, obData, tData] = await Promise.all([
-            kRes.json(),
-            obRes.json(),
-            tRes.json(),
+            fetchBybitKline(category, symbol, interval, 5),
+            fetchBybitOrderbook(category, symbol, 20),
+            fetchBybitTrades(category, symbol, 20),
           ]);
 
           if (disposed) return;

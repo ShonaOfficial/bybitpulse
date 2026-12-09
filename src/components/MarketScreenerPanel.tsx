@@ -7,6 +7,8 @@ import type {
   TickerInfo,
 } from '../types/trading';
 import { formatCompactNumber, formatPrice } from '../utils/indicators';
+import { isBackendProxyAvailable } from '../utils/bybitPublicApi';
+import { buildLocalScreenerFallback } from '../utils/quantFallback';
 import {
   filterAndSortBybitMarkets,
   getProductLabel,
@@ -152,17 +154,37 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
         return true;
       });
 
-      const res = await fetch('/api/ai/screener', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidates }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Gagal memindai pasar dengan AI');
+      if (!isBackendProxyAvailable()) {
+        const local = buildLocalScreenerFallback(candidates);
+        setAiPicks(local.picks);
+        setMarketRegimeNote(local.marketRegimeNote);
+        return;
       }
-      setAiPicks(data.picks || []);
-      setMarketRegimeNote(data.marketRegimeNote || '');
+
+      try {
+        const res = await fetch('/api/ai/screener', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidates }),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json') || res.status === 404) {
+          const local = buildLocalScreenerFallback(candidates);
+          setAiPicks(local.picks);
+          setMarketRegimeNote(local.marketRegimeNote);
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Gagal memindai pasar dengan AI');
+        }
+        setAiPicks(data.picks || []);
+        setMarketRegimeNote(data.marketRegimeNote || '');
+      } catch {
+        const local = buildLocalScreenerFallback(candidates);
+        setAiPicks(local.picks);
+        setMarketRegimeNote(local.marketRegimeNote);
+      }
     } catch (err) {
       setScanError(err instanceof Error ? err.message : 'Gagal memindai peluang AI');
     } finally {
