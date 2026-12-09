@@ -67,7 +67,7 @@ export const TimezonePicker: React.FC<TimezonePickerProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         title="Edit zona waktu grafik & terminal"
-        className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-mono tabular-nums rounded border border-[#1E2534] bg-[#0B0E14] text-slate-200 hover:border-amber-500/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 min-h-[36px] sm:min-h-0 text-xs font-mono tabular-nums rounded-lg border border-white/[0.08] bg-[#0B0E14] text-slate-200 hover:border-amber-500/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
         <Clock className="w-3.5 h-3.5 text-amber-400" />
         <span>{liveClock}</span>
@@ -79,13 +79,13 @@ export const TimezonePicker: React.FC<TimezonePickerProps> = ({
         <div
           className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} ${
             openDirection === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-          } w-72 z-50 bg-[#131722] border border-[#263044] rounded-lg shadow-2xl overflow-hidden text-xs`}
+          } w-[min(18rem,calc(100vw-1.5rem))] z-50 bg-[#111622] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden text-xs`}
         >
-          <div className="px-3 py-2 border-b border-[#1E2534] bg-[#0E121A] font-semibold text-slate-200">
+          <div className="px-3 py-2.5 border-b border-white/[0.07] bg-[#0E121A] font-semibold text-slate-200">
             Pilih / Edit Zona Waktu
           </div>
 
-          <div className="max-h-56 overflow-y-auto divide-y divide-[#1E2534]/60">
+          <div className="max-h-56 overflow-y-auto divide-y divide-white/[0.05]">
             {TIMEZONE_PRESETS.map((preset) => {
               const active = timezone === preset.id;
               return (
@@ -96,7 +96,7 @@ export const TimezonePicker: React.FC<TimezonePickerProps> = ({
                     onChange(preset.id);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-[#1A202E] cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-2 text-left hover:bg-[#1A202E] cursor-pointer ${
                     active ? 'bg-[#1A202E] text-amber-400 font-semibold' : 'text-slate-300'
                   }`}
                 >
@@ -111,7 +111,7 @@ export const TimezonePicker: React.FC<TimezonePickerProps> = ({
 
           <form
             onSubmit={applyCustomOffset}
-            className="p-2.5 border-t border-[#1E2534] bg-[#0B0E14] space-y-1.5"
+            className="p-2.5 border-t border-white/[0.07] bg-[#0B0E14] space-y-1.5"
           >
             <label className="block text-[11px] text-slate-400">
               Edit Offset UTC Kustom (-12 s/d +14 jam)
@@ -125,11 +125,11 @@ export const TimezonePicker: React.FC<TimezonePickerProps> = ({
                 max={14}
                 value={customHours}
                 onChange={(e) => setCustomHours(e.target.value)}
-                className="w-24 px-2 py-1 text-xs font-mono tabular-nums bg-[#131722] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+                className="w-24 px-2 py-1.5 text-xs font-mono tabular-nums bg-[#111622] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
               />
               <button
                 type="submit"
-                className="flex-1 px-2.5 py-1 text-xs font-semibold rounded bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
+                className="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
               >
                 Terapkan
               </button>

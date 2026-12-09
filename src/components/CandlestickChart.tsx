@@ -537,17 +537,17 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
   const barUp = activeBar ? activeBar.close >= activeBar.open : true;
 
   return (
-    <div className="flex flex-col bg-[#0E121A] border border-[#1E2534] rounded-lg overflow-hidden">
+    <div className="flex flex-col bg-[#0E121A] border border-white/[0.07] rounded-xl overflow-hidden">
       {/* Chart Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-[#1E2534] bg-[#131722]">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-0.5 p-0.5 bg-[#0B0E14] rounded-md border border-[#1E2534]">
+      <div className="flex flex-col gap-2 px-3.5 sm:px-4 py-2.5 border-b border-white/[0.07] bg-[#111622]">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <div className="flex items-center gap-0.5 p-0.5 bg-[#0B0E14] rounded-lg border border-white/[0.08] shrink-0">
             {INTERVAL_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => onIntervalChange(opt.value)}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   interval === opt.value
                     ? 'bg-amber-500 text-slate-950 font-semibold'
                     : 'text-slate-400 hover:text-slate-100'
@@ -561,10 +561,10 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
           <button
             type="button"
             onClick={() => setShowEma((v) => !v)}
-            className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showEma
                 ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                : 'border-[#1E2534] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
             }`}
           >
             EMA 20/50
@@ -573,22 +573,22 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
           <button
             type="button"
             onClick={() => setShowOscillators((v) => !v)}
-            className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showOscillators
                 ? 'border-violet-500/40 bg-violet-500/10 text-violet-300'
-                : 'border-[#1E2534] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
             }`}
           >
-            Sub-Grafik RSI & MACD
+            RSI & MACD
           </button>
 
           <button
             type="button"
             onClick={() => setShowAiLines((v) => !v)}
-            className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showAiLines
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-[#1E2534] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
             }`}
           >
             Garis TP/SL AI
@@ -597,16 +597,16 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
           <button
             type="button"
             onClick={() => chartRef.current?.timeScale().fitContent()}
-            className="px-2.5 py-1 text-xs font-medium rounded border border-[#1E2534] bg-[#0B0E14] text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-lg border border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Reset Zoom
           </button>
         </div>
 
         {/* Live OHLC + Technical Snapshot Strip */}
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums text-slate-400">
+        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-mono tabular-nums text-slate-400 whitespace-nowrap">
           {activeBar && (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 shrink-0">
               <span className="text-slate-400">
                 {formatDateTimeInZone(activeBar.time * 1000, timezone)}
               </span>
@@ -636,8 +636,8 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
               </span>
             </div>
           )}
-          <span className="text-slate-600" aria-hidden="true">|</span>
-          <span>
+          <span className="text-slate-600 shrink-0" aria-hidden="true">|</span>
+          <span className="shrink-0">
             RSI(14){' '}
             <strong
               className={
@@ -651,7 +651,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
               {indicators.rsi14 !== null ? indicators.rsi14.toFixed(1) : '—'}
             </strong>
           </span>
-          <span>
+          <span className="shrink-0">
             MACD{' '}
             <strong
               className={
@@ -663,7 +663,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
               {indicators.macdHistogram !== null ? indicators.macdHistogram.toFixed(4) : '—'}
             </strong>
           </span>
-          <span>
+          <span className="shrink-0">
             ATR{' '}
             <strong className="text-slate-200">
               {indicators.atrPct !== null ? `${indicators.atrPct.toFixed(2)}%` : '—'}
@@ -672,10 +672,10 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
         </div>
       </div>
 
-      {/* Main Chart Viewport (taller when RSI & MACD panes are visible) */}
+      {/* Main Chart Viewport (responsive height for smartphone & desktop) */}
       <div
         className={`relative w-full ${
-          showOscillators ? 'h-[520px] lg:h-[580px]' : 'h-[430px] lg:h-[470px]'
+          showOscillators ? 'h-[350px] sm:h-[470px] lg:h-[580px]' : 'h-[290px] sm:h-[390px] lg:h-[470px]'
         }`}
       >
         {loading && candles.length === 0 && (
@@ -687,8 +687,8 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
       </div>
 
       {/* Indicator Legend Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-2 border-t border-[#1E2534] bg-[#131722] text-xs text-slate-400">
-        <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 sm:px-4 py-2 border-t border-white/[0.07] bg-[#111622] text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
           <span>
             <span className="text-amber-400">EMA 20:</span>{' '}
             {formatPrice(indicators.ema20, tickSize)}
@@ -710,7 +710,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
             {formatPrice(indicators.nearestResistance, tickSize)}
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
           <span className="hidden sm:inline text-slate-500">
             Scroll zoom · Drag pemisah untuk tinggi RSI/MACD
           </span>

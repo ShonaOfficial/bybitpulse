@@ -70,9 +70,9 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
         : 'Konsolidasi (Sideways)';
 
   return (
-    <section className="bg-[#131722] border border-[#1E2534] rounded-lg overflow-hidden flex flex-col">
+    <section className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#1E2534]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07]">
         <div>
           <h2 className="text-sm font-semibold text-slate-100">
             Strategi AI & Konfirmasi Multi-Timeframe
@@ -82,14 +82,14 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onToggleAutoAnalyze}
-            className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               autoAnalyze
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-[#1E2534] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
             }`}
           >
             Auto WebSocket: {autoAnalyze ? 'Aktif' : 'Nonaktif'}
@@ -99,7 +99,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             type="button"
             onClick={onRunManualAnalysis}
             disabled={analyzing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${analyzing ? 'animate-spin' : ''}`} />
             <span>{analyzing ? 'Menganalisis...' : 'Analisis Sekarang'}</span>
@@ -109,7 +109,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
       {/* Multi-Timeframe Alignment Strip */}
       {mtfSummaries.length > 0 && (
-        <div className="grid grid-cols-3 divide-x divide-[#1E2534] border-b border-[#1E2534] bg-[#0E121A] text-xs font-mono tabular-nums">
+        <div className="grid grid-cols-3 divide-x divide-white/[0.07] border-b border-white/[0.07] bg-[#0E121A] text-xs font-mono tabular-nums">
           {mtfSummaries.map((tf) => {
             const trendText =
               tf.trend === 'BULLISH'
@@ -125,8 +125,8 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                   : 'text-amber-400';
 
             return (
-              <div key={tf.interval} className="px-4 py-2 flex flex-wrap items-center justify-between gap-1">
-                <div className="flex items-center gap-2">
+              <div key={tf.interval} className="px-2.5 sm:px-4 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <span className="text-slate-400 font-sans">TF {tf.label}</span>
                   <span className={`font-semibold font-sans ${trendCls}`}>{trendText}</span>
                 </div>
@@ -140,9 +140,9 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
       )}
 
       {/* Body */}
-      <div className="p-4 space-y-4">
+      <div className="p-3.5 sm:p-4 space-y-4">
         {error && (
-          <div className="p-3 rounded border border-red-500/30 bg-red-500/10 text-xs text-red-300 flex items-start justify-between gap-3">
+          <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-xs text-red-300 flex items-start justify-between gap-3">
             <div className="flex items-start gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
               <span>{error}</span>
@@ -163,7 +163,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             <div className="h-16 w-full bg-[#1E2534] rounded animate-pulse" />
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {Array.from({ length: 5 }).map((_, idx) => (
-                <div key={idx} className="h-14 bg-[#1E2534] rounded animate-pulse" />
+                <div key={idx} className="h-14 bg-[#1E2534] rounded-lg animate-pulse" />
               ))}
             </div>
           </div>
@@ -177,7 +177,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             <button
               type="button"
               onClick={onRunManualAnalysis}
-              className="px-4 py-2 text-xs font-semibold rounded bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
             >
               Jalankan Analisis AI
             </button>
@@ -187,9 +187,9 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
         {strategy && (
           <>
             {/* Primary Decision Banner */}
-            <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1E2534]">
+            <div className="flex flex-wrap items-start justify-between gap-3.5 pb-4 border-b border-white/[0.07]">
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
                   <span>{strategy.symbol}</span>
                   <span aria-hidden="true">·</span>
                   <span>{trendLabel}</span>
@@ -205,8 +205,8 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <span className={`inline-flex items-center gap-1.5 text-xl font-bold tracking-tight ${actionColor}`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className={`inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold tracking-tight ${actionColor}`}>
                     {strategy.action === 'LONG' && <ArrowUpRight className="w-5 h-5" />}
                     {strategy.action === 'SHORT' && <ArrowDownRight className="w-5 h-5" />}
                     {strategy.action === 'WAIT' && <Minus className="w-5 h-5" />}
@@ -220,11 +220,11 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 <p className="text-xs font-medium text-slate-200">{strategy.setupName}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => onCreateAlertsFromStrategy(strategy)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded border border-[#1E2534] bg-[#0B0E14] text-slate-200 hover:border-amber-500/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium rounded-lg border border-white/[0.08] bg-[#0B0E14] text-slate-200 hover:border-amber-500/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <BellPlus className="w-3.5 h-3.5 text-amber-400" />
                   <span>Pasang Alert TP/SL</span>
@@ -233,7 +233,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onApplyToRiskCalculator(strategy)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded border border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Terapkan ke Risiko</span>
@@ -243,18 +243,18 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
             {/* AI Recommended Price Levels Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 font-mono tabular-nums">
-              <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534]">
+              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
                 <div className="text-[11px] text-slate-400">Entry Disarankan</div>
                 <div className="text-sm font-semibold text-amber-400 mt-0.5">
                   {formatPrice(strategy.entryPrice, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">
+                <div className="text-[11px] text-slate-500 mt-0.5 truncate">
                   Zona {formatPrice(strategy.entryZoneLow, tickSize)} –{' '}
                   {formatPrice(strategy.entryZoneHigh, tickSize)}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded bg-[#0E121A] border border-red-500/25">
+              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-red-500/25">
                 <div className="text-[11px] text-red-400">Stop Loss (SL)</div>
                 <div className="text-sm font-semibold text-red-400 mt-0.5">
                   {formatPrice(strategy.stopLoss, tickSize)}
@@ -264,7 +264,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded bg-[#0E121A] border border-emerald-500/25">
+              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25">
                 <div className="text-[11px] text-emerald-400">Take Profit 1</div>
                 <div className="text-sm font-semibold text-emerald-400 mt-0.5">
                   {formatPrice(strategy.takeProfit1, tickSize)}
@@ -274,7 +274,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded bg-[#0E121A] border border-emerald-500/25">
+              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25">
                 <div className="text-[11px] text-emerald-400">Take Profit 2</div>
                 <div className="text-sm font-semibold text-emerald-400 mt-0.5">
                   {formatPrice(strategy.takeProfit2, tickSize)}
@@ -284,7 +284,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded bg-[#0E121A] border border-emerald-500/25 col-span-2 sm:col-span-1">
+              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25 col-span-2 sm:col-span-1">
                 <div className="text-[11px] text-emerald-300">Take Profit 3</div>
                 <div className="text-sm font-semibold text-emerald-300 mt-0.5">
                   {formatPrice(strategy.takeProfit3, tickSize)}
@@ -326,7 +326,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 </div>
 
                 {strategy.riskWarnings.length > 0 && (
-                  <div className="pt-1 border-t border-[#1E2534]">
+                  <div className="pt-2 border-t border-white/[0.07]">
                     <div className="font-medium text-amber-300 mb-1">Catatan Risiko & Guardrail</div>
                     <ul className="space-y-1 text-slate-400 list-disc pl-4">
                       {strategy.riskWarnings.map((warn, idx) => (

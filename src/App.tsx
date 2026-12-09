@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BellRing, X } from 'lucide-react';
+import {
+  BarChart3,
+  BellRing,
+  BookOpen,
+  Compass,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { AIStrategyPanel } from './components/AIStrategyPanel';
 import { BacktestPanel } from './components/BacktestPanel';
 import { CandlestickChart } from './components/CandlestickChart';
@@ -41,6 +48,7 @@ export default function App() {
     price: number;
     seq: number;
   } | null>(null);
+  const [mobileTab, setMobileTab] = useState<'chart' | 'ai_risk' | 'market' | 'journal'>('chart');
 
   const [watchlistKeys, setWatchlistKeys] = useState<string[]>(() => {
     try {
@@ -417,7 +425,8 @@ export default function App() {
     setCategory(cat);
     setStrategy(null);
     lastAnalyzedKeyRef.current = '';
-    document.getElementById('grafik')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setMobileTab('chart');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleToggleWatchlist = useCallback((sym: string, cat: BybitCategory) => {
@@ -536,18 +545,27 @@ export default function App() {
   const handleApplyStrategyToRisk = useCallback((rec: AIStrategyRecommendation) => {
     setStrategy(rec);
     setSyncedStrategySignal((n) => n + 1);
-    document
-      .getElementById('manajemen-risiko')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setMobileTab('ai_risk');
+    setTimeout(() => {
+      document
+        .getElementById('manajemen-risiko')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
   }, []);
+
+  const openPositionsCount = useMemo(
+    () => paperPositions.filter((p) => p.status === 'OPEN').length,
+    [paperPositions]
+  );
 
   return (
     <div className="min-h-screen bg-[#0B0E14] text-slate-100 flex flex-col">
-      {/* Strict 3-Zone Top Navigation Bar */}
-      <header className="border-b border-[#1E2534] bg-[#0E121A]">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
+      {/* Strict 3-Zone Top Navigation Bar (Desktop Sticky Glass, Mobile Compact) */}
+      <header className="md:sticky md:top-0 z-30 border-b border-white/[0.07] bg-[#0B0E14]/90 backdrop-blur-md">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
           <a
             href="#grafik"
+            onClick={() => setMobileTab('chart')}
             className="text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0"
           >
             Bybit Pulse
@@ -556,25 +574,25 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
             <a
               href="#grafik"
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Grafik & AI
             </a>
             <a
               href="#screener-pasar"
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Screener Pasar
             </a>
             <a
               href="#manajemen-risiko"
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Risiko & Alert
             </a>
             <a
               href="#backtest-jurnal"
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Backtest & Jurnal
             </a>
@@ -583,9 +601,12 @@ export default function App() {
           <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => runAiAnalysis('MANUAL')}
+              onClick={() => {
+                runAiAnalysis('MANUAL');
+                setMobileTab('ai_risk');
+              }}
               disabled={analyzing || candles.length < 20}
-              className="px-4 py-2 text-xs font-semibold rounded bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 sm:px-4 py-2 min-h-[38px] text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {analyzing ? 'Menganalisis...' : 'Analisis AI Sekarang'}
             </button>
@@ -594,19 +615,19 @@ export default function App() {
       </header>
 
       {/* Main Trading Terminal Workspace */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4">
         {/* Live Price Alert Notification Banner */}
         {recentAlertBanner && (
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border border-amber-500/40 bg-amber-500/15 text-xs text-amber-200">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/12 text-xs text-amber-200">
+            <div className="flex items-center gap-2 min-w-0">
               <BellRing className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>{recentAlertBanner}</span>
+              <span className="truncate sm:whitespace-normal">{recentAlertBanner}</span>
             </div>
             <button
               type="button"
               onClick={() => setRecentAlertBanner(null)}
               aria-label="Tutup notifikasi alert"
-              className="text-amber-300 hover:text-white cursor-pointer"
+              className="p-1.5 text-amber-300 hover:text-white shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -634,7 +655,12 @@ export default function App() {
         />
 
         {/* Primary Focal Row: Interactive Multi-Pane Chart (Candle + RSI + MACD) + Orderbook */}
-        <div id="grafik" className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div
+          id="grafik"
+          className={`${
+            mobileTab === 'chart' ? 'grid' : 'hidden md:grid'
+          } grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-stretch`}
+        >
           <div className="xl:col-span-9">
             <CandlestickChart
               symbol={symbol}
@@ -662,16 +688,21 @@ export default function App() {
               lastPrice={currentPrice}
               tickSize={instrument?.tickSize}
               timezone={timezone}
-              onSelectPrice={(price) =>
-                setSelectedOrderbookPrice((prev) => ({ price, seq: (prev?.seq ?? 0) + 1 }))
-              }
+              onSelectPrice={(price) => {
+                setSelectedOrderbookPrice((prev) => ({ price, seq: (prev?.seq ?? 0) + 1 }));
+                setMobileTab('ai_risk');
+              }}
             />
           </div>
         </div>
 
         {/* Row 2: AI Multi-Timeframe Strategist + Risk Management & Price Alerts */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div id="strategi-ai" className="lg:col-span-7 space-y-4">
+        <div
+          className={`${
+            mobileTab === 'ai_risk' ? 'grid' : 'hidden md:grid'
+          } grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start`}
+        >
+          <div id="strategi-ai" className="lg:col-span-7 space-y-3 sm:space-y-4">
             <AIStrategyPanel
               strategy={strategy}
               mtfSummaries={mtfSummaries}
@@ -718,7 +749,10 @@ export default function App() {
         </div>
 
         {/* Row 3: Real-Time Market Screener & AI Opportunity Scanner (All Bybit Instruments) */}
-        <div id="screener-pasar">
+        <div
+          id="screener-pasar"
+          className={mobileTab === 'market' ? 'block' : 'hidden md:block'}
+        >
           <MarketScreenerPanel
             tickers={tickers}
             optionTickers={optionTickers}
@@ -732,7 +766,12 @@ export default function App() {
         </div>
 
         {/* Row 4: Historical Strategy Backtest + Live Paper Journal */}
-        <div id="backtest-jurnal" className="space-y-4">
+        <div
+          id="backtest-jurnal"
+          className={`${
+            mobileTab === 'journal' ? 'block' : 'hidden md:block'
+          } space-y-3 sm:space-y-4`}
+        >
           <BacktestPanel
             symbol={symbol}
             category={category}
@@ -755,12 +794,54 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer className="border-t border-[#1E2534] bg-[#0E121A] py-4 mt-4">
+      <footer className="border-t border-white/[0.07] bg-[#0E121A] py-4 pb-20 md:pb-4 mt-4">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <span>Bybit Pulse · Data Publik Real-Time Bybit v5 tanpa login API pribadi</span>
           <span>Analisis AI & backtest bersifat edukatif dan alat bantu manajemen risiko, bukan saran finansial mutlak.</span>
         </div>
       </footer>
+
+      {/* Mobile Fixed Thumb-Zone Bottom Navigation (< 15% Viewport Height) */}
+      <nav
+        aria-label="Navigasi Mobile"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E121A]/95 backdrop-blur-md border-t border-white/[0.08] pb-safe"
+      >
+        <div className="grid grid-cols-4 h-14">
+          {(
+            [
+              { id: 'chart', label: 'Grafik', icon: BarChart3 },
+              { id: 'ai_risk', label: 'AI & Risiko', icon: SlidersHorizontal },
+              { id: 'market', label: 'Pasar', icon: Compass },
+              {
+                id: 'journal',
+                label: openPositionsCount > 0 ? `Jurnal (${openPositionsCount})` : 'Jurnal',
+                icon: BookOpen,
+              },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = mobileTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMobileTab(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                  active ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-[90px]">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

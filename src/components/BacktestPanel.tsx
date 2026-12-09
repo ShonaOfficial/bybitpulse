@@ -104,8 +104,8 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
   const positiveReturn = result.netReturnPct >= 0;
 
   return (
-    <section className="bg-[#131722] border border-[#1E2534] rounded-lg overflow-hidden flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#1E2534]">
+    <section className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden flex flex-col">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07]">
         <div>
           <h2 className="text-sm font-semibold text-slate-100">
             Backtest Cepat Strategi ({symbol} · {result.candlesTested} Candle)
@@ -119,7 +119,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
           type="button"
           onClick={fetchDeepHistory}
           disabled={loadingHistory}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-[#1E2534] bg-[#0B0E14] text-amber-300 hover:border-amber-500/50 disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 w-full sm:w-auto text-xs font-medium rounded-lg border border-white/[0.08] bg-[#0B0E14] text-amber-300 hover:border-amber-500/50 disabled:opacity-50 cursor-pointer shrink-0"
         >
           <Play className="w-3 h-3" />
           <span>{loadingHistory ? 'Memuat 500 Candle...' : 'Uji 500 Candle Historis'}</span>
@@ -128,13 +128,13 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
 
       <div className="p-4 space-y-4">
         {/* Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-5">
+        <div className="grid grid-cols-2 sm:grid-cols-12 gap-3">
+          <div className="col-span-2 sm:col-span-5">
             <label className="block text-[11px] text-slate-400 mb-1">Model Strategi</label>
             <select
               value={strategyId}
               onChange={(e) => setStrategyId(e.target.value as BacktestStrategyId)}
-              className="w-full px-2.5 py-2 text-xs bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
             >
               {STRATEGIES.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -144,7 +144,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
             </select>
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-1 sm:col-span-2">
             <label className="block text-[11px] text-slate-400 mb-1">Modal ($)</label>
             <input
               type="number"
@@ -152,11 +152,11 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
               step={100}
               value={initialEquity}
               onChange={(e) => setInitialEquity(Math.max(50, Number(e.target.value) || 1000))}
-              className="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
-          <div className="sm:col-span-1">
+          <div className="col-span-1 sm:col-span-1">
             <label className="block text-[11px] text-slate-400 mb-1">Risk %</label>
             <input
               type="number"
@@ -165,11 +165,11 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
               step={0.25}
               value={riskPercent}
               onChange={(e) => setRiskPercent(Math.max(0.25, Number(e.target.value) || 1))}
-              className="w-full px-2 py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-1 sm:col-span-2">
             <label className="block text-[11px] text-slate-400 mb-1">SL (× ATR)</label>
             <input
               type="number"
@@ -178,11 +178,11 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
               step={0.25}
               value={slAtrMult}
               onChange={(e) => setSlAtrMult(Math.max(0.5, Number(e.target.value) || 1.5))}
-              className="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-1 sm:col-span-2">
             <label className="block text-[11px] text-slate-400 mb-1">TP (× ATR)</label>
             <input
               type="number"
@@ -191,14 +191,14 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
               step={0.25}
               value={tpAtrMult}
               onChange={(e) => setTpAtrMult(Math.max(1, Number(e.target.value) || 3))}
-              className="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
             />
           </div>
         </div>
 
         {/* Summary KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono tabular-nums">
-          <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534]">
+          <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07]">
             <div className="text-[11px] text-slate-400">Net Return</div>
             <div
               className={`text-sm font-semibold mt-0.5 ${
@@ -211,7 +211,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
             <div className="text-[11px] text-slate-500">${result.finalEquityUsdt.toFixed(2)}</div>
           </div>
 
-          <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534]">
+          <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07]">
             <div className="text-[11px] text-slate-400">Winrate</div>
             <div className="text-sm font-semibold text-slate-100 mt-0.5">
               {result.winRatePct.toFixed(1)}%
@@ -221,7 +221,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
             </div>
           </div>
 
-          <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534]">
+          <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07]">
             <div className="text-[11px] text-slate-400">Profit Factor</div>
             <div
               className={`text-sm font-semibold mt-0.5 ${
@@ -237,7 +237,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
             <div className="text-[11px] text-slate-500">Target &ge; 1.30</div>
           </div>
 
-          <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534]">
+          <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07]">
             <div className="text-[11px] text-slate-400">Max Drawdown</div>
             <div className="text-sm font-semibold text-red-400 mt-0.5">
               -{result.maxDrawdownPct.toFixed(2)}%
@@ -245,7 +245,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
             <div className="text-[11px] text-slate-500">Penurunan puncak</div>
           </div>
 
-          <div className="p-2.5 rounded bg-[#0E121A] border border-[#1E2534] col-span-2 sm:col-span-1">
+          <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07] col-span-2 sm:col-span-1">
             <div className="text-[11px] text-slate-400">Rasio R:R Uji</div>
             <div className="text-sm font-semibold text-slate-100 mt-0.5">
               1 : {(tpAtrMult / slAtrMult).toFixed(2)}
@@ -255,15 +255,15 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
         </div>
 
         {/* Equity Curve SVG */}
-        <div className="p-3 rounded bg-[#0E121A] border border-[#1E2534]">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span>Kurva Ekuitas Simulasi</span>
-            <span className="font-mono tabular-nums">
+        <div className="p-3 rounded-lg bg-[#0E121A] border border-white/[0.07]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-400 mb-2">
+            <span className="font-medium text-slate-300">Kurva Ekuitas Simulasi</span>
+            <span className="text-slate-400 leading-snug">
               {STRATEGIES.find((s) => s.id === strategyId)?.desc}
             </span>
           </div>
           {svgPath ? (
-            <svg viewBox="0 0 560 110" className="w-full h-28 overflow-visible">
+            <svg viewBox="0 0 560 110" className="w-full h-24 sm:h-28 overflow-visible">
               <path
                 d={svgPath}
                 fill="none"
@@ -281,37 +281,37 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
 
         {/* Recent Backtest Trades */}
         {result.trades.length > 0 && (
-          <div className="max-h-44 overflow-y-auto border border-[#1E2534] rounded bg-[#0E121A]">
+          <div className="max-h-48 overflow-auto border border-white/[0.07] rounded-lg bg-[#0E121A]">
             <table className="w-full text-[11px] font-mono tabular-nums text-left">
-              <thead className="bg-[#131722] text-slate-400 border-b border-[#1E2534] sticky top-0">
+              <thead className="bg-[#111622] text-slate-400 border-b border-white/[0.07] sticky top-0">
                 <tr>
-                  <th className="px-3 py-1.5">#</th>
-                  <th className="px-3 py-1.5">Arah</th>
-                  <th className="px-3 py-1.5 text-right">Entry</th>
-                  <th className="px-3 py-1.5 text-right">Exit</th>
-                  <th className="px-3 py-1.5 text-right">Alasan</th>
-                  <th className="px-3 py-1.5 text-right">PnL ($)</th>
+                  <th className="px-3 py-2">#</th>
+                  <th className="px-3 py-2">Arah</th>
+                  <th className="px-3 py-2 text-right">Entry</th>
+                  <th className="px-3 py-2 text-right">Exit</th>
+                  <th className="px-3 py-2 text-right">Alasan</th>
+                  <th className="px-3 py-2 text-right">PnL ($)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2534]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {result.trades.slice(0, 15).map((tr) => (
                   <tr key={tr.id}>
-                    <td className="px-3 py-1.5 text-slate-500">{tr.id}</td>
+                    <td className="px-3 py-2 text-slate-500">{tr.id}</td>
                     <td
-                      className={`px-3 py-1.5 font-semibold ${
+                      className={`px-3 py-2 font-semibold ${
                         tr.side === 'LONG' ? 'text-emerald-400' : 'text-red-400'
                       }`}
                     >
                       {tr.side}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-slate-200">
+                    <td className="px-3 py-2 text-right text-slate-200 whitespace-nowrap">
                       {formatPrice(tr.entryPrice, tickSize)}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-slate-200">
+                    <td className="px-3 py-2 text-right text-slate-200 whitespace-nowrap">
                       {formatPrice(tr.exitPrice, tickSize)}
                     </td>
                     <td
-                      className={`px-3 py-1.5 text-right ${
+                      className={`px-3 py-2 text-right ${
                         tr.exitReason === 'TP'
                           ? 'text-emerald-400'
                           : tr.exitReason === 'SL'
@@ -322,7 +322,7 @@ export const BacktestPanel: React.FC<BacktestPanelProps> = ({
                       {tr.exitReason}
                     </td>
                     <td
-                      className={`px-3 py-1.5 text-right font-semibold ${
+                      className={`px-3 py-2 text-right font-semibold whitespace-nowrap ${
                         tr.pnlUsdt >= 0 ? 'text-emerald-400' : 'text-red-400'
                       }`}
                     >
