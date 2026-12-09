@@ -162,7 +162,7 @@ export function useBybitMarket(
   useEffect(() => {
     loadTickers();
     loadOptions();
-    const timer = setInterval(loadTickers, 3000);
+    const timer = setInterval(loadTickers, 2500);
     return () => clearInterval(timer);
   }, [loadTickers, loadOptions]);
 
@@ -655,6 +655,126 @@ export function useBybitMarket(
     return 0;
   }, [activeTicker, candles]);
 
+  // Real-time WebSocket multiplexer for visible rows in Market Browser / Screener
+  const [visibleTargets, setVisibleTargets] = useState<{ symbol: string; category: BybitCategory }[]>([]);
+  const visibleKey = useMemo(
+    () =>
+      visibleTargets
+        .slice(0, 40)
+        .map((x) => `${x.category}:${x.symbol}`)
+        .join(','),
+    [visibleTargets]
+  );
+
+  const syncVisibleTickers = useCallback((rows: { symbol: string; category: BybitCategory }[]) => {
+    const next = rows.slice(0, 40);
+    setVisibleTargets((prev) => {
+      if (
+        prev.length === next.length &&
+        prev.every((p, i) => p.symbol === next[i].symbol && p.category === next[i].category)
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!visibleKey) return;
+    let disposed = false;
+
+    const byCat = new Map<BybitCategory, string[]>();
+    for (const row of visibleTargets.slice(0, 40)) {
+      if (row.category === 'option') continue;
+      const arr = byCat.get(row.category) || [];
+      if (!arr.includes(row.symbol)) arr.push(row.symbol);
+      byCat.set(row.category, arr);
+    }
+
+    const patchQueue = new Map<string, { lastPrice?: number; price24hPcnt?: number; turnover24h?: number }>();
+    const flushTimer = setInterval(() => {
+      if (disposed || patchQueue.size === 0) return;
+      const snapshot = new Map(patchQueue);
+      patchQueue.clear();
+      setTickers((prevList) => {
+        let touched = false;
+        const nextList = prevList.map((item) => {
+          const patch = snapshot.get(`${item.category}:${item.symbol}`);
+          if (!patch) return item;
+          touched = true;
+          return {
+            ...item,
+            lastPrice: patch.lastPrice ?? item.lastPrice,
+            price24hPcnt: patch.price24hPcnt ?? item.price24hPcnt,
+            turnover24h: patch.turnover24h ?? item.turnover24h,
+          };
+        });
+        return touched ? nextList : prevList;
+      });
+    }, 200);
+
+    const sockets: WebSocket[] = [];
+    const pingTimers: ReturnType<typeof setInterval>[] = [];
+
+    for (const [cat, syms] of byCat.entries()) {
+      if (syms.length === 0) continue;
+      try {
+        const ws = new WebSocket(`wss://stream.bybit.com/v5/public/${cat}`);
+        sockets.push(ws);
+
+        ws.onopen = () => {
+          if (disposed) {
+            ws.close();
+            return;
+          }
+          for (let i = 0; i < syms.length; i += 10) {
+            const chunk = syms.slice(i, i + 10).map((s) => `tickers.${s}`);
+            ws.send(JSON.stringify({ op: 'subscribe', args: chunk }));
+          }
+          const pt = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ op: 'ping' }));
+            }
+          }, 20000);
+          pingTimers.push(pt);
+        };
+
+        ws.onmessage = (ev) => {
+          if (disposed) return;
+          try {
+            const msg = JSON.parse(ev.data);
+            if (!msg.topic || !msg.topic.startsWith('tickers.') || !msg.data) return;
+            const sym = msg.topic.slice(8);
+            const d = msg.data;
+            const key = `${cat}:${sym}`;
+            const prevPatch = patchQueue.get(key) || {};
+            if (d.lastPrice !== undefined) prevPatch.lastPrice = Number(d.lastPrice);
+            if (d.price24hPcnt !== undefined) prevPatch.price24hPcnt = Number(d.price24hPcnt) * 100;
+            if (d.turnover24h !== undefined) prevPatch.turnover24h = Number(d.turnover24h);
+            patchQueue.set(key, prevPatch);
+          } catch {
+            // ignore
+          }
+        };
+      } catch {
+        // fallback REST polling already covers tickers
+      }
+    }
+
+    return () => {
+      disposed = true;
+      clearInterval(flushTimer);
+      for (const pt of pingTimers) clearInterval(pt);
+      for (const ws of sockets) {
+        try {
+          ws.close();
+        } catch {
+          // noop
+        }
+      }
+    };
+  }, [visibleKey]);
+
   return {
     tickers,
     optionTickers,
@@ -673,5 +793,6 @@ export function useBybitMarket(
     marketError,
     lastUpdateTs,
     reloadMarket: loadInitialMarketData,
+    syncVisibleTickers,
   };
 }

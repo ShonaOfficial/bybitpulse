@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
@@ -84,15 +85,18 @@ function sanitizeInterval(raw: unknown): string {
 const MEME_BASE_COINS = new Set([
   'DOGE', 'SHIB', 'SHIB1000', 'PEPE', '1000PEPE', 'WIF', 'BONK', '1000BONK',
   'FLOKI', '1000FLOKI', 'BOME', 'POPCAT', 'MEW', 'BRETT', 'MEME', 'TURBO',
-  '1000TURBO', 'NEIRO', 'NEIROETH', '1000NEIROCTO', 'PNUT', 'ACT', 'CHILLGUY',
-  'MOODENG', 'GOAT', 'FARTCOIN', 'PENGU', 'TRUMP', 'MELANIA', 'TOSHI', 'SPX',
-  'AI16Z', 'DOG', 'PEOPLE', 'MYRO', 'COQ', '1000RATS', '1000SATS', 'ORDI',
-  'BABYDOGE', '1000000BABYDOGE', '10000LADYS', '10000SATS', '1000CAT',
-  '1000000MOG', 'MOG', 'PONKE', 'SLERF', 'NOT', 'DOGS', 'HMSTR', 'CATI',
-  'BAN', 'HIPPO', 'SWARMS', 'VINE', 'PIPPIN', 'GIGA', 'MUBARAK', 'BROCCOLI',
-  'TST', 'KOMA', '1000WHY', '1000CHEEMS', '10000COQ', '10000ELON', '1000APU',
-  '1000TOSHI', 'SPX6900', 'POPCAT', 'MICHI', 'MANEKI', 'SUNDOG', 'DEGEN',
-  'WOJAK', 'BUBBLE', '1000BTT', 'LADYS', 'BOB', 'AIDOGE', 'PORK', 'MYRIA',
+  '1000TURBO', 'NEIRO', 'NEIROETH', '1000NEIROCTO', 'NEIROCTO', 'PNUT', 'ACT',
+  'CHILLGUY', 'MOODENG', 'GOAT', 'FARTCOIN', 'PENGU', 'TRUMP', 'MELANIA',
+  'TOSHI', '1000TOSHI', 'SPX', 'AI16Z', 'DOG', 'PEOPLE', 'MYRO', 'COQ',
+  '1000RATS', 'RATS', '1000SATS', 'SATS', 'ORDI', 'BABYDOGE', '1000000BABYDOGE',
+  '10000LADYS', '10000SATS', '1000CAT', 'CAT', '1000000MOG', 'MOG', 'PONKE',
+  'SLERF', 'BAN', 'HIPPO', 'SWARMS', 'VINE',
+  'PIPPIN', 'GIGA', 'MUBARAK', 'BROCCOLI', 'TST', 'KOMA', '1000WHY', '1000CHEEMS',
+  '10000COQ', '10000ELON', '1000APU', 'SPX6900', 'MICHI', 'MANEKI', 'SUNDOG',
+  'DEGEN', 'WOJAK', 'BUBBLE', 'LADYS', 'BOB', 'AIDOGE', 'PORK',
+  'MARSCOIN', 'BANANAS31', 'JELLYJELLY', 'GIGGLE', 'SIREN', 'TUT', 'USELESS',
+  'ZEREBRO', 'AVAAI', 'GRIFFAIN', 'CASHCAT', 'DOOD', 'PUMP', 'PUMPFUN', 'ANIME',
+  'AIXBT', 'ZORA', 'LONGXIA', '4', '1000TAG', 'PYBOBO',
 ]);
 
 const TRADFI_TYPES = new Set(['stock', 'ETF', 'commodity', 'forex', 'xstocks']);
@@ -105,6 +109,9 @@ interface CachedInstMeta {
   launchTime: number;
   deliveryTime: number;
   isPreListing: boolean;
+  tags: string[];
+  fullName: string;
+  tickSize: number;
 }
 
 let instrumentMetaCache: Map<string, CachedInstMeta> = new Map();
@@ -146,6 +153,9 @@ async function getInstrumentMetaMap(): Promise<Map<string, CachedInstMeta>> {
             launchTime: Number(info.launchTime) || 0,
             deliveryTime: Number(info.deliveryTime) || 0,
             isPreListing: Boolean(info.isPreListing) || info.status === 'PreLaunch',
+            tags: Array.isArray(info.tags) ? info.tags.map(String) : [],
+            fullName: String(info.fullName || ''),
+            tickSize: Number(info.priceFilter?.tickSize) || 0,
           });
         }
         if (!res?.nextPageCursor) break;
@@ -225,6 +235,9 @@ function mapTickerItem(
     deliveryTime,
     isPreListing,
     isMeme,
+    tags: meta?.tags || [],
+    fullName: meta?.fullName || '',
+    tickSize: meta?.tickSize || 0,
     lastPrice: Number(item.lastPrice) || 0,
     prevPrice24h: Number(item.prevPrice24h) || 0,
     price24hPcnt: (Number(item.price24hPcnt) || 0) * 100,
@@ -247,6 +260,7 @@ const tickersResponseCache = new Map<string, { ts: number; payload: any }>();
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
   app.use(express.json({ limit: '1mb' }));
 
   // 1. Bybit Public Tickers (ALL Linear, Spot, and Inverse coins enriched with Bybit taxonomy)
@@ -261,7 +275,7 @@ async function startServer() {
           : 'all';
 
       const cached = tickersResponseCache.get(cacheKey);
-      if (cached && Date.now() - cached.ts < 1200) {
+      if (cached && Date.now() - cached.ts < 400) {
         return res.json(cached.payload);
       }
 
@@ -912,7 +926,10 @@ Untuk setiap pilihan, sebutkan arah (LONG, SHORT, atau PANTAU), katalis singkat,
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -924,7 +941,7 @@ Untuk setiap pilihan, sebutkan arah (LONG, SHORT, atau PANTAU), katalis singkat,
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Bybit Pulse server listening on http://0.0.0.0:${PORT}`);
   });
 }

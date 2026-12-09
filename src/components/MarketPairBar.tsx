@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -42,6 +42,7 @@ interface MarketPairBarProps {
   onReload: () => void;
   timezone: string;
   onTimezoneChange: (tz: string) => void;
+  onVisibleTickersChange?: (rows: { symbol: string; category: BybitCategory }[]) => void;
 }
 
 const POPULAR_PAIRS: { symbol: string; category: BybitCategory }[] = [
@@ -70,6 +71,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
   onReload,
   timezone,
   onTimezoneChange,
+  onVisibleTickersChange,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -118,6 +120,15 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
     }
     return filteredTickers.slice(0, 120);
   }, [filteredTickers, showAllRows, searchQuery]);
+
+  useEffect(() => {
+    if (!onVisibleTickersChange) return;
+    if (drawerOpen) {
+      onVisibleTickersChange(
+        visibleTickers.slice(0, 40).map((t) => ({ symbol: t.symbol, category: t.category }))
+      );
+    }
+  }, [drawerOpen, visibleTickers, onVisibleTickersChange]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -183,7 +194,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
             </button>
 
             {drawerOpen && (
-              <div className="absolute left-0 top-full mt-2 w-[360px] sm:w-[540px] z-40 bg-[#131722] border border-[#263044] rounded-lg shadow-2xl overflow-hidden">
+              <div className="absolute left-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-[680px] z-40 bg-[#131722] border border-[#263044] rounded-lg shadow-2xl overflow-hidden">
                 {/* Search Row */}
                 <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[#1E2534] bg-[#0B0E14]">
                   <Search className="w-4 h-4 text-slate-400 shrink-0" />
@@ -285,7 +296,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                           setTradfiSubType(tf.id);
                           setShowAllRows(false);
                         }}
-                        className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           tradfiSubType === tf.id
                             ? 'bg-amber-500/15 text-amber-400 font-semibold'
                             : 'text-slate-400 hover:text-slate-200'
@@ -298,14 +309,14 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                 )}
 
                 {/* Level 3 Quote + Sector Filters */}
-                <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-[#1E2534] bg-[#0E121A] text-xs">
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-[#1E2534] bg-[#0E121A] text-xs overflow-x-auto">
                   <select
                     value={quoteCoin}
                     onChange={(e) => {
                       setQuoteCoin(e.target.value);
                       setShowAllRows(false);
                     }}
-                    className="px-2 py-1 text-xs font-semibold bg-[#131722] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="px-2 py-1 text-xs font-semibold bg-[#131722] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500 shrink-0 cursor-pointer"
                   >
                     <option value="ALL">Semua Quote</option>
                     <option value="USDT">USDT</option>
@@ -344,11 +355,11 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                 </div>
 
                 {/* Sortable Column Headers: Name | Price | 24H % | Volume */}
-                <div className="grid grid-cols-12 px-3 py-1.5 text-[11px] text-slate-400 border-b border-[#1E2534] bg-[#0B0E14]">
+                <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(0,1.05fr)_minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3 px-3 py-1.5 text-[11px] text-slate-400 border-b border-[#1E2534] bg-[#0B0E14]">
                   <button
                     type="button"
                     onClick={() => toggleSort('name')}
-                    className="col-span-5 flex items-center gap-1 hover:text-slate-200 cursor-pointer text-left"
+                    className="flex items-center gap-1 hover:text-slate-200 cursor-pointer text-left"
                   >
                     <span>Name</span>
                     {renderSortIcon('name')}
@@ -356,7 +367,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleSort('price')}
-                    className="col-span-3 flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
+                    className="flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
                   >
                     <span>Price</span>
                     {renderSortIcon('price')}
@@ -364,7 +375,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleSort('change24h')}
-                    className="col-span-2 flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
+                    className="flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
                   >
                     <span>24H %</span>
                     {renderSortIcon('change24h')}
@@ -372,7 +383,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleSort('volume')}
-                    className="col-span-2 flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
+                    className="flex items-center justify-end gap-1 hover:text-slate-200 cursor-pointer"
                   >
                     <span>Volume</span>
                     {renderSortIcon('volume')}
@@ -391,6 +402,7 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                         const up = t.price24hPcnt >= 0;
                         const active = t.symbol === symbol && t.category === category;
                         const starred = watchlistKeys.includes(`${t.category}:${t.symbol}`);
+                        const isSt = t.tags?.includes('ST');
                         return (
                           <div
                             key={`${t.category}-${t.symbol}`}
@@ -399,11 +411,11 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                               setDrawerOpen(false);
                               setSearchQuery('');
                             }}
-                            className={`grid grid-cols-12 items-center px-3 py-2 hover:bg-[#1A202E] cursor-pointer ${
+                            className={`grid grid-cols-[minmax(0,1.75fr)_minmax(0,1.05fr)_minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3 items-center px-3 py-2 hover:bg-[#1A202E] cursor-pointer ${
                               active ? 'bg-[#1A202E]' : ''
                             }`}
                           >
-                            <div className="col-span-5 flex items-center gap-2 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -420,11 +432,18 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                                 />
                               </button>
                               <div className="min-w-0">
-                                <div className="font-semibold text-slate-100 truncate">
-                                  {t.symbol}
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-semibold text-slate-100 truncate">
+                                    {t.symbol}
+                                  </span>
+                                  {isSt && (
+                                    <span className="px-1 py-px text-[9px] font-sans font-semibold rounded bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
+                                      ST
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="text-[10px] font-sans text-slate-500 truncate">
-                                  {getProductLabel(t)}
+                                  {t.baseCoin} · {getProductLabel(t)}
                                   {t.isMeme ? ' · Meme' : ''}
                                   {t.symbolType === 'innovation' || t.symbolType === 'adventure'
                                     ? ' · Innovation'
@@ -432,19 +451,19 @@ export const MarketPairBar: React.FC<MarketPairBarProps> = ({
                                 </div>
                               </div>
                             </div>
-                            <div className="col-span-3 text-right text-slate-100">
-                              {formatPrice(t.lastPrice)}
+                            <div className="text-right text-slate-100 truncate">
+                              {formatPrice(t.lastPrice, t.tickSize)}
                             </div>
                             <div
-                              className={`col-span-2 text-right font-semibold ${
+                              className={`text-right font-semibold whitespace-nowrap ${
                                 up ? 'text-emerald-400' : 'text-red-400'
                               }`}
                             >
                               {up ? '+' : ''}
                               {t.price24hPcnt.toFixed(2)}%
                             </div>
-                            <div className="col-span-2 text-right text-slate-400">
-                              ${formatCompactNumber(t.turnover24h)}
+                            <div className="text-right text-slate-400 whitespace-nowrap">
+                              {formatCompactNumber(t.turnover24h)} ({t.quoteCoin})
                             </div>
                           </div>
                         );

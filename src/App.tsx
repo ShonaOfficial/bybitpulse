@@ -157,6 +157,7 @@ export default function App() {
     loadingInitial,
     marketError,
     reloadMarket,
+    syncVisibleTickers,
   } = useBybitMarket(symbol, category, interval, handleCandleConfirmed);
 
   const runAiAnalysis = useCallback(
@@ -593,6 +594,7 @@ export default function App() {
           onReload={reloadMarket}
           timezone={timezone}
           onTimezoneChange={setTimezone}
+          onVisibleTickersChange={syncVisibleTickers}
         />
 
         {/* Primary Focal Row: Interactive Multi-Pane Chart (Candle + RSI + MACD) + Orderbook */}
@@ -689,6 +691,7 @@ export default function App() {
             watchlistKeys={watchlistKeys}
             onToggleWatchlist={handleToggleWatchlist}
             onSelectPair={handleSelectPair}
+            onVisibleTickersChange={syncVisibleTickers}
           />
         </div>
 

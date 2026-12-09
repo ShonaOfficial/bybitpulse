@@ -368,10 +368,15 @@ export function formatPrice(price: number | null | undefined, tickSize?: number)
   });
 }
 
+function trunc2(n: number): string {
+  const truncated = Math.trunc(n * 100) / 100;
+  return truncated.toFixed(2);
+}
+
 export function formatCompactNumber(num: number | null | undefined): string {
   if (num === null || num === undefined || Number.isNaN(num)) return '—';
-  if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B`;
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(2)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(2)}K`;
-  return num.toFixed(2);
+  if (num >= 1_000_000_000) return `${trunc2(num / 1_000_000_000)}B`;
+  if (num >= 1_000_000) return `${trunc2(num / 1_000_000)}M`;
+  if (num >= 1_000) return `${trunc2(num / 1_000)}K`;
+  return trunc2(num);
 }

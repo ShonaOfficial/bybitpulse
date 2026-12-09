@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, RefreshCw, Search, Star } from 'lucide-react';
 import type {
   AIScreenerPick,
@@ -24,6 +24,7 @@ interface MarketScreenerPanelProps {
   watchlistKeys: string[];
   onToggleWatchlist: (symbol: string, category: BybitCategory) => void;
   onSelectPair: (symbol: string, category: BybitCategory) => void;
+  onVisibleTickersChange?: (rows: { symbol: string; category: BybitCategory }[]) => void;
 }
 
 export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
@@ -34,6 +35,7 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
   watchlistKeys,
   onToggleWatchlist,
   onSelectPair,
+  onVisibleTickersChange,
 }) => {
   const [topTab, setTopTab] = useState<TopMarketTab>('crypto');
   const [productType, setProductType] = useState<MarketProductType | 'all'>('perpetual');
@@ -84,6 +86,13 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
     if (showAllRows || searchQuery.trim().length > 0) return filteredRows;
     return filteredRows.slice(0, 60);
   }, [filteredRows, showAllRows, searchQuery]);
+
+  useEffect(() => {
+    if (!onVisibleTickersChange) return;
+    onVisibleTickersChange(
+      visibleRows.slice(0, 40).map((t) => ({ symbol: t.symbol, category: t.category }))
+    );
+  }, [visibleRows, onVisibleTickersChange]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -492,6 +501,11 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className="font-semibold text-slate-100">{row.symbol}</span>
+                      {row.tags?.includes('ST') && (
+                        <span className="ml-1.5 px-1 py-px text-[9px] font-sans font-semibold rounded bg-red-500/15 text-red-400 border border-red-500/30">
+                          ST
+                        </span>
+                      )}
                       <span className="mx-1.5 text-slate-600">·</span>
                       <span className="font-sans text-slate-400">{getProductLabel(row)}</span>
                       {row.isMeme && (
@@ -508,7 +522,7 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
                       )}
                     </td>
                     <td className="px-3 py-2 text-right text-slate-100">
-                      {formatPrice(row.lastPrice)}
+                      {formatPrice(row.lastPrice, row.tickSize)}
                     </td>
                     <td
                       className={`px-3 py-2 text-right font-semibold ${
@@ -518,8 +532,8 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
                       {up ? '+' : ''}
                       {row.price24hPcnt.toFixed(2)}%
                     </td>
-                    <td className="px-3 py-2 text-right text-slate-200">
-                      ${formatCompactNumber(row.turnover24h)}
+                    <td className="px-3 py-2 text-right text-slate-200 whitespace-nowrap">
+                      {formatCompactNumber(row.turnover24h)} ({row.quoteCoin})
                     </td>
                     <td
                       className={`px-3 py-2 text-right ${
@@ -539,7 +553,7 @@ export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
                           : `${row.fundingRate.toFixed(4)}%`}
                     </td>
                     <td className="px-3 py-2 text-right text-slate-400 whitespace-nowrap">
-                      {formatPrice(row.highPrice24h)} / {formatPrice(row.lowPrice24h)}
+                      {formatPrice(row.highPrice24h, row.tickSize)} / {formatPrice(row.lowPrice24h, row.tickSize)}
                     </td>
                   </tr>
                 );

@@ -29,6 +29,9 @@ export interface TickerInfo {
   deliveryTime: number;
   isPreListing: boolean;
   isMeme: boolean;
+  tags?: string[];
+  fullName?: string;
+  tickSize?: number;
   lastPrice: number;
   prevPrice24h: number;
   price24hPcnt: number;
