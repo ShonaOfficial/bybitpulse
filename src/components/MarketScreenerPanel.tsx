@@ -1,0 +1,565 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, RefreshCw, Search, Star } from 'lucide-react';
+import type {
+  AIScreenerPick,
+  BybitCategory,
+  MarketProductType,
+  TickerInfo,
+} from '../types/trading';
+import { formatCompactNumber, formatPrice } from '../utils/indicators';
+import {
+  filterAndSortBybitMarkets,
+  getProductLabel,
+  type SectorFilter,
+  type SortDir,
+  type SortField,
+  type TopMarketTab,
+} from '../utils/marketFilter';
+
+interface MarketScreenerPanelProps {
+  tickers: TickerInfo[];
+  optionTickers: TickerInfo[];
+  activeSymbol: string;
+  activeCategory: BybitCategory;
+  watchlistKeys: string[];
+  onToggleWatchlist: (symbol: string, category: BybitCategory) => void;
+  onSelectPair: (symbol: string, category: BybitCategory) => void;
+}
+
+export const MarketScreenerPanel: React.FC<MarketScreenerPanelProps> = ({
+  tickers,
+  optionTickers,
+  activeSymbol,
+  activeCategory,
+  watchlistKeys,
+  onToggleWatchlist,
+  onSelectPair,
+}) => {
+  const [topTab, setTopTab] = useState<TopMarketTab>('crypto');
+  const [productType, setProductType] = useState<MarketProductType | 'all'>('perpetual');
+  const [tradfiSubType, setTradfiSubType] = useState<
+    'all' | 'stock' | 'ETF' | 'commodity' | 'forex' | 'xstocks'
+  >('all');
+  const [quoteCoin, setQuoteCoin] = useState<string>('USDT');
+  const [sector, setSector] = useState<SectorFilter>('ALL');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortField, setSortField] = useState<SortField>('volume');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [showAllRows, setShowAllRows] = useState<boolean>(false);
+
+  const [aiPicks, setAiPicks] = useState<AIScreenerPick[]>([]);
+  const [marketRegimeNote, setMarketRegimeNote] = useState<string>('');
+  const [scanningAi, setScanningAi] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  const filteredRows = useMemo(() => {
+    return filterAndSortBybitMarkets({
+      tickers,
+      optionTickers,
+      topTab,
+      productType,
+      tradfiSubType,
+      quoteCoin,
+      sector,
+      searchQuery,
+      watchlistKeys,
+      sortField,
+      sortDir,
+    });
+  }, [
+    tickers,
+    optionTickers,
+    topTab,
+    productType,
+    tradfiSubType,
+    quoteCoin,
+    sector,
+    searchQuery,
+    watchlistKeys,
+    sortField,
+    sortDir,
+  ]);
+
+  const visibleRows = useMemo(() => {
+    if (showAllRows || searchQuery.trim().length > 0) return filteredRows;
+    return filteredRows.slice(0, 60);
+  }, [filteredRows, showAllRows, searchQuery]);
+
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+    } else {
+      setSortField(field);
+      setSortDir(field === 'name' ? 'asc' : 'desc');
+    }
+  };
+
+  const renderSortIcon = (field: SortField) => {
+    if (sortField !== field) return <ArrowUpDown className="w-3 h-3 text-slate-500" />;
+    return sortDir === 'asc' ? (
+      <ArrowUp className="w-3 h-3 text-amber-400" />
+    ) : (
+      <ArrowDown className="w-3 h-3 text-amber-400" />
+    );
+  };
+
+  const handleRunAiScreener = async () => {
+    if (tickers.length === 0 || scanningAi) return;
+    setScanningAi(true);
+    setScanError(null);
+
+    try {
+      const liquid = tickers
+        .filter((t) => t.lastPrice > 0 && t.turnover24h >= 1_500_000)
+        .map((t) => {
+          const distFromHighPct =
+            t.highPrice24h > 0 ? ((t.highPrice24h - t.lastPrice) / t.highPrice24h) * 100 : 99;
+          const distFromLowPct =
+            t.lowPrice24h > 0 ? ((t.lastPrice - t.lowPrice24h) / t.lowPrice24h) * 100 : 99;
+          let signalTag = 'Likuiditas Tinggi';
+          if (distFromHighPct <= 1.2 && t.price24hPcnt > 2) signalTag = 'Breakout High 24j';
+          else if (distFromLowPct <= 1.5 && t.price24hPcnt < -2) signalTag = 'Pantulan Low 24j';
+          else if (Math.abs(t.fundingRate) >= 0.03) signalTag = 'Funding Ekstrem';
+          else if (t.isMeme) signalTag = 'Meme Momentum';
+          return { ...t, distFromHighPct, distFromLowPct, signalTag };
+        });
+
+      const breakouts = liquid
+        .filter((t) => t.distFromHighPct <= 2 && t.price24hPcnt > 2)
+        .slice(0, 6);
+      const squeezes = liquid
+        .filter((t) => t.category !== 'spot' && Math.abs(t.fundingRate) >= 0.02)
+        .sort((a, b) => Math.abs(b.fundingRate) - Math.abs(a.fundingRate))
+        .slice(0, 6);
+      const movers = [...liquid]
+        .sort((a, b) => Math.abs(b.price24hPcnt) - Math.abs(a.price24hPcnt))
+        .slice(0, 6);
+
+      const seen = new Set<string>();
+      const candidates = [...breakouts, ...squeezes, ...movers].filter((item) => {
+        const key = `${item.category}:${item.symbol}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      const res = await fetch('/api/ai/screener', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidates }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Gagal memindai pasar dengan AI');
+      }
+      setAiPicks(data.picks || []);
+      setMarketRegimeNote(data.marketRegimeNote || '');
+    } catch (err) {
+      setScanError(err instanceof Error ? err.message : 'Gagal memindai peluang AI');
+    } finally {
+      setScanningAi(false);
+    }
+  };
+
+  const totalCount = tickers.length + optionTickers.length;
+
+  return (
+    <section className="bg-[#131722] border border-[#1E2534] rounded-lg overflow-hidden">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#1E2534]">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-100">
+            Eksplorasi Pasar & Screener AI Bybit ({totalCount.toLocaleString('en-US')} Instrumen)
+          </h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Favorites, Crypto (Spot, Perpetual, Expiry, Options, Pre-Market), TradFi (Stocks, ETF, Commodities, Forex), & Sektor
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setShowAllRows(false);
+              }}
+              placeholder="Cari pair / koin / saham..."
+              className="pl-8 pr-3 py-1.5 w-48 sm:w-56 text-xs bg-[#0B0E14] border border-[#1E2534] rounded text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleRunAiScreener}
+            disabled={scanningAi || tickers.length === 0}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${scanningAi ? 'animate-spin' : ''}`} />
+            <span>{scanningAi ? 'Memindai Peluang...' : 'Pindai Peluang Top AI'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* AI Screener Spotlight Results */}
+      {(aiPicks.length > 0 || scanError) && (
+        <div className="p-4 border-b border-[#1E2534] bg-[#0E121A] space-y-3">
+          {scanError ? (
+            <div className="text-xs text-red-400">{scanError}</div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-amber-300">
+                  5 Peluang Pilihan AI Saat Ini
+                </span>
+                {marketRegimeNote && (
+                  <span className="text-xs text-slate-400">{marketRegimeNote}</span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+                {aiPicks.map((pick, idx) => {
+                  const dirColor =
+                    pick.direction === 'LONG'
+                      ? 'text-emerald-400'
+                      : pick.direction === 'SHORT'
+                        ? 'text-red-400'
+                        : 'text-amber-400';
+                  return (
+                    <button
+                      key={`${pick.category}-${pick.symbol}-${idx}`}
+                      type="button"
+                      onClick={() => onSelectPair(pick.symbol, pick.category)}
+                      className="p-3 rounded bg-[#131722] border border-[#1E2534] hover:border-amber-500/50 text-left transition-colors space-y-1.5 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold font-mono text-slate-100">
+                          {pick.symbol}
+                        </span>
+                        <span className={`font-semibold font-mono ${dirColor}`}>
+                          {pick.direction}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {pick.category === 'linear' ? 'Futures' : pick.category === 'spot' ? 'Spot' : 'Inverse'} · {pick.catalyst}
+                      </div>
+                      <p className="text-[11px] leading-snug text-slate-300 line-clamp-2">
+                        {pick.reason}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Level 1 Tabs: Favorites | Crypto | TradFi */}
+      <div className="flex items-center gap-6 px-4 border-b border-[#1E2534] bg-[#0E121A] text-sm font-medium">
+        {(
+          [
+            { id: 'favorites', label: `Favorites (${watchlistKeys.length})` },
+            { id: 'crypto', label: 'Crypto' },
+            { id: 'tradfi', label: 'TradFi' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setTopTab(tab.id);
+              setShowAllRows(false);
+            }}
+            className={`py-2.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              topTab === tab.id
+                ? 'border-amber-400 text-slate-100 font-semibold'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Level 2 Product Tabs */}
+      {topTab === 'crypto' && (
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-[#1E2534] bg-[#131722] text-xs">
+          {(
+            [
+              { id: 'spot', label: 'Spot' },
+              { id: 'perpetual', label: 'Perpetual' },
+              { id: 'expiry', label: 'Expiry' },
+              { id: 'options', label: 'Options' },
+              { id: 'premarket', label: 'Pre-Market' },
+            ] as const
+          ).map((pt) => (
+            <button
+              key={pt.id}
+              type="button"
+              onClick={() => {
+                setProductType((prev) => (prev === pt.id ? 'all' : pt.id));
+                setShowAllRows(false);
+              }}
+              className={`px-3 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                productType === pt.id
+                  ? 'bg-amber-500/15 text-amber-400 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200 bg-[#0E121A]'
+              }`}
+            >
+              {pt.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {topTab === 'tradfi' && (
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-[#1E2534] bg-[#131722] text-xs">
+          {(
+            [
+              { id: 'all', label: 'Semua TradFi' },
+              { id: 'stock', label: 'Stocks Perpetual' },
+              { id: 'xstocks', label: 'xStocks Spot' },
+              { id: 'ETF', label: 'ETF' },
+              { id: 'commodity', label: 'Commodities' },
+              { id: 'forex', label: 'Forex' },
+            ] as const
+          ).map((tf) => (
+            <button
+              key={tf.id}
+              type="button"
+              onClick={() => {
+                setTradfiSubType(tf.id);
+                setShowAllRows(false);
+              }}
+              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                tradfiSubType === tf.id
+                  ? 'bg-amber-500/15 text-amber-400 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200 bg-[#0E121A]'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Level 3 Quote Currency + Sector / Discovery Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 border-b border-[#1E2534] bg-[#0E121A] text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={quoteCoin}
+            onChange={(e) => {
+              setQuoteCoin(e.target.value);
+              setShowAllRows(false);
+            }}
+            className="px-2.5 py-1 text-xs font-semibold bg-[#131722] border border-[#1E2534] rounded text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+          >
+            <option value="ALL">Semua Quote</option>
+            <option value="USDT">USDT</option>
+            <option value="USDC">USDC</option>
+            <option value="USD">USD</option>
+            <option value="BTC">BTC</option>
+            <option value="EUR">EUR</option>
+          </select>
+
+          {(
+            [
+              { id: 'TOP', label: 'TOP' },
+              { id: 'TRENDING', label: 'Trending' },
+              { id: 'NEW', label: 'New' },
+              { id: 'PRE', label: 'Pre' },
+              { id: 'INNOVATION', label: 'Innovation Zone' },
+              { id: 'MEME', label: 'Meme' },
+            ] as const
+          ).map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => {
+                setSector((prev) => (prev === sec.id ? 'ALL' : sec.id));
+                setShowAllRows(false);
+              }}
+              className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                sector === sec.id
+                  ? 'text-amber-400 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {sec.label}
+            </button>
+          ))}
+        </div>
+
+        <span className="text-[11px] font-mono tabular-nums text-slate-500">
+          Menampilkan {visibleRows.length} dari {filteredRows.length.toLocaleString('en-US')} hasil
+        </span>
+      </div>
+
+      {/* Sortable Market Table */}
+      {visibleRows.length === 0 ? (
+        <div className="p-8 text-center text-xs text-slate-400">
+          {topTab === 'favorites'
+            ? 'Favorites Anda masih kosong. Klik ikon bintang pada instrumen mana pun untuk menyimpannya.'
+            : 'Tidak ada instrumen yang cocok dengan filter ini saat ini.'}
+        </div>
+      ) : (
+        <div className="overflow-x-auto max-h-[380px]">
+          <table className="w-full text-xs font-mono tabular-nums text-left">
+            <thead className="bg-[#0E121A] text-slate-400 border-b border-[#1E2534] sticky top-0 z-10">
+              <tr>
+                <th className="px-3 py-2.5 w-8" />
+                <th className="px-3 py-2.5 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('name')}
+                    className="inline-flex items-center gap-1 hover:text-slate-100 cursor-pointer"
+                  >
+                    <span>Name</span>
+                    {renderSortIcon('name')}
+                  </button>
+                </th>
+                <th className="px-3 py-2.5 font-medium text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('price')}
+                    className="inline-flex items-center justify-end gap-1 hover:text-slate-100 cursor-pointer"
+                  >
+                    <span>Price</span>
+                    {renderSortIcon('price')}
+                  </button>
+                </th>
+                <th className="px-3 py-2.5 font-medium text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('change24h')}
+                    className="inline-flex items-center justify-end gap-1 hover:text-slate-100 cursor-pointer"
+                  >
+                    <span>24H %</span>
+                    {renderSortIcon('change24h')}
+                  </button>
+                </th>
+                <th className="px-3 py-2.5 font-medium text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('volume')}
+                    className="inline-flex items-center justify-end gap-1 hover:text-slate-100 cursor-pointer"
+                  >
+                    <span>Volume</span>
+                    {renderSortIcon('volume')}
+                  </button>
+                </th>
+                <th className="px-3 py-2.5 font-medium text-right">
+                  {productType === 'options' ? 'Mark IV / Delta' : 'Funding'}
+                </th>
+                <th className="px-3 py-2.5 font-medium text-right">High / Low 24j</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1E2534]">
+              {visibleRows.map((row) => {
+                const key = `${row.category}:${row.symbol}`;
+                const starred = watchlistKeys.includes(key);
+                const isSelected = row.symbol === activeSymbol && row.category === activeCategory;
+                const up = row.price24hPcnt >= 0;
+
+                return (
+                  <tr
+                    key={key}
+                    onClick={() => onSelectPair(row.symbol, row.category)}
+                    className={`hover:bg-[#1A202E] cursor-pointer ${
+                      isSelected ? 'bg-[#181E2C]' : ''
+                    }`}
+                  >
+                    <td
+                      className="px-3 py-2"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleWatchlist(row.symbol, row.category);
+                      }}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Simpan ${row.symbol} ke Favorites`}
+                        className="p-0.5 text-slate-500 hover:text-amber-400 cursor-pointer"
+                      >
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            starred ? 'fill-amber-400 text-amber-400' : ''
+                          }`}
+                        />
+                      </button>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <span className="font-semibold text-slate-100">{row.symbol}</span>
+                      <span className="mx-1.5 text-slate-600">·</span>
+                      <span className="font-sans text-slate-400">{getProductLabel(row)}</span>
+                      {row.isMeme && (
+                        <>
+                          <span className="mx-1.5 text-slate-600">·</span>
+                          <span className="font-sans text-amber-300">Meme</span>
+                        </>
+                      )}
+                      {(row.symbolType === 'innovation' || row.symbolType === 'adventure') && (
+                        <>
+                          <span className="mx-1.5 text-slate-600">·</span>
+                          <span className="font-sans text-violet-300">Innovation</span>
+                        </>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right text-slate-100">
+                      {formatPrice(row.lastPrice)}
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right font-semibold ${
+                        up ? 'text-emerald-400' : 'text-red-400'
+                      }`}
+                    >
+                      {up ? '+' : ''}
+                      {row.price24hPcnt.toFixed(2)}%
+                    </td>
+                    <td className="px-3 py-2 text-right text-slate-200">
+                      ${formatCompactNumber(row.turnover24h)}
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right ${
+                        row.category === 'spot'
+                          ? 'text-slate-500'
+                          : row.category === 'option'
+                            ? 'text-amber-300'
+                            : Math.abs(row.fundingRate) >= 0.03
+                              ? 'text-amber-400 font-semibold'
+                              : 'text-slate-300'
+                      }`}
+                    >
+                      {row.category === 'spot'
+                        ? '—'
+                        : row.category === 'option'
+                          ? `${row.markIv?.toFixed(1) ?? '—'}% · Δ${row.delta?.toFixed(2) ?? '—'}`
+                          : `${row.fundingRate.toFixed(4)}%`}
+                    </td>
+                    <td className="px-3 py-2 text-right text-slate-400 whitespace-nowrap">
+                      {formatPrice(row.highPrice24h)} / {formatPrice(row.lowPrice24h)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {!showAllRows && searchQuery.trim().length === 0 && filteredRows.length > 60 && (
+            <div className="p-3 text-center border-t border-[#1E2534] bg-[#0E121A]">
+              <button
+                type="button"
+                onClick={() => setShowAllRows(true)}
+                className="px-4 py-1.5 text-xs font-sans font-medium text-amber-300 hover:text-amber-200 underline cursor-pointer"
+              >
+                Tampilkan semua {filteredRows.length.toLocaleString('en-US')} instrumen
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};
