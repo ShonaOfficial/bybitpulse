@@ -183,7 +183,7 @@ export function useBybitMarket(
       const [klineData, obData, tradesData, instData, mtfData] = await Promise.all([
         fetchBybitKline(category, symbol, interval, 250),
         fetchBybitOrderbook(category, symbol, 25),
-        fetchBybitTrades(category, symbol, 40),
+        fetchBybitTrades(category, symbol, 60),
         fetchBybitInstrumentSpec(category, symbol),
         fetchBybitMtfSummaries(category, symbol),
       ]);
@@ -262,7 +262,7 @@ export function useBybitMarket(
           const [kData, obData, tData] = await Promise.all([
             fetchBybitKline(category, symbol, interval, 5),
             fetchBybitOrderbook(category, symbol, 20),
-            fetchBybitTrades(category, symbol, 20),
+            fetchBybitTrades(category, symbol, 60),
           ]);
 
           if (disposed) return;
@@ -294,7 +294,17 @@ export function useBybitMarket(
           }
 
           if (tData.ok && Array.isArray(tData.trades)) {
-            setTrades(tData.trades.slice(0, 45));
+            setTrades((prev) => {
+              const seen = new Set<string>();
+              const merged: PublicTrade[] = [];
+              for (const t of [...tData.trades!, ...prev]) {
+                if (seen.has(t.id)) continue;
+                seen.add(t.id);
+                merged.push(t);
+                if (merged.length >= 120) break;
+              }
+              return merged;
+            });
           }
 
           setLastUpdateTs(Date.now());
@@ -569,7 +579,7 @@ export function useBybitMarket(
               isBlockTrade: Boolean(t.BT),
             }));
 
-            setTrades((prev) => [...mapped.reverse(), ...prev].slice(0, 50));
+            setTrades((prev) => [...mapped.reverse(), ...prev].slice(0, 120));
           }
         } catch {
           // Ignore malformed WS frames
@@ -651,6 +661,10 @@ export function useBybitMarket(
   }, [activeTicker, candles]);
 
   // Real-time WebSocket multiplexer for visible rows in Market Browser / Screener
+  const visibleSourcesRef = useRef<{
+    drawer: { symbol: string; category: BybitCategory }[];
+    screener: { symbol: string; category: BybitCategory }[];
+  }>({ drawer: [], screener: [] });
   const [visibleTargets, setVisibleTargets] = useState<{ symbol: string; category: BybitCategory }[]>([]);
   const visibleKey = useMemo(
     () =>
@@ -661,18 +675,37 @@ export function useBybitMarket(
     [visibleTargets]
   );
 
-  const syncVisibleTickers = useCallback((rows: { symbol: string; category: BybitCategory }[]) => {
-    const next = rows.slice(0, 40);
-    setVisibleTargets((prev) => {
-      if (
-        prev.length === next.length &&
-        prev.every((p, i) => p.symbol === next[i].symbol && p.category === next[i].category)
-      ) {
-        return prev;
+  const syncVisibleTickers = useCallback(
+    (
+      rows: { symbol: string; category: BybitCategory }[],
+      source: 'drawer' | 'screener' = 'screener'
+    ) => {
+      visibleSourcesRef.current[source] = rows.slice(0, 40);
+      const merged: { symbol: string; category: BybitCategory }[] = [];
+      const seen = new Set<string>();
+      for (const item of [
+        ...visibleSourcesRef.current.drawer,
+        ...visibleSourcesRef.current.screener,
+      ]) {
+        const key = `${item.category}:${item.symbol}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(item);
+        if (merged.length >= 40) break;
       }
-      return next;
-    });
-  }, []);
+
+      setVisibleTargets((prev) => {
+        if (
+          prev.length === merged.length &&
+          prev.every((p, i) => p.symbol === merged[i].symbol && p.category === merged[i].category)
+        ) {
+          return prev;
+        }
+        return merged;
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     if (!visibleKey) return;

@@ -243,13 +243,13 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
   };
 
   return (
-    <section className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 border-b border-white/[0.07]">
+    <section className="theme-card rounded-2xl overflow-hidden flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--border-subtle)]">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Manajemen Risiko & Kalkulator Posisi
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Hitung ukuran lot presisi berbasis batas kerugian tanpa perlu login akun Bybit
           </p>
         </div>
@@ -269,7 +269,7 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
               setRiskPercent(strategy.recommendedRiskPercent);
               setSourceTag('AI');
             }}
-            className="px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg border border-white/[0.08] bg-[#0B0E14] text-amber-300 hover:border-amber-500/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="theme-pill px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-xl text-[var(--accent-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Muat Level AI Terbaru
           </button>
@@ -278,17 +278,17 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
 
       <div className="p-3.5 sm:p-4 space-y-4">
         {/* Side Switcher */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#0B0E14] rounded-lg border border-white/[0.08]">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-pill)] rounded-xl border border-[var(--border-subtle)]">
           <button
             type="button"
             onClick={() => {
               setSide('LONG');
               setSourceTag('MANUAL');
             }}
-            className={`py-2.5 sm:py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               side === 'LONG'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[var(--bull-color)] text-white shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             LONG (Beli Naik)
@@ -299,10 +299,10 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
               setSide('SHORT');
               setSourceTag('MANUAL');
             }}
-            className={`py-2.5 sm:py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               side === 'SHORT'
-                ? 'bg-red-500 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[var(--bear-color)] text-white shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             SHORT (Jual Turun)
@@ -312,21 +312,21 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
         {/* Account Capital, Risk %, Leverage */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1">Modal Akun (USDT)</label>
+            <label className="block text-[11px] text-[var(--text-secondary)] mb-1">Modal Akun (USDT)</label>
             <input
               type="number"
               min={10}
               step={50}
               value={equityUsdt}
               onChange={(e) => setEquityUsdt(Math.max(1, Number(e.target.value) || 0))}
-              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] text-slate-400">Risiko per Trade (%)</label>
-              <span className="text-[11px] font-mono tabular-nums text-amber-400">
+              <label className="text-[11px] text-[var(--text-secondary)]">Risiko per Trade (%)</label>
+              <span className="text-[11px] font-mono-num font-semibold text-[var(--accent-primary)]">
                 -${calc.riskUsdt.toFixed(2)}
               </span>
             </div>
@@ -337,14 +337,14 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
               step={0.25}
               value={riskPercent}
               onChange={(e) => setRiskPercent(Math.max(0.1, Math.min(25, Number(e.target.value) || 0.5)))}
-              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] text-slate-400">Leverage (Maks {maxLeverage}x)</label>
-              <span className="text-[11px] font-mono tabular-nums text-slate-300">{leverage}x</span>
+              <label className="text-[11px] text-[var(--text-secondary)]">Leverage (Maks {maxLeverage}x)</label>
+              <span className="text-[11px] font-mono-num font-semibold text-[var(--text-primary)]">{leverage}x</span>
             </div>
             <input
               type="number"
@@ -355,7 +355,7 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
               onChange={(e) =>
                 setLeverage(Math.max(1, Math.min(maxLeverage, Math.round(Number(e.target.value) || 1))))
               }
-              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
         </div>
@@ -363,16 +363,16 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
         {/* Quick Risk & Leverage Presets */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 mr-0.5">Risiko:</span>
+            <span className="text-[var(--text-muted)] mr-0.5">Risiko:</span>
             {[0.5, 1, 2, 3].map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRiskPercent(r)}
-                className={`px-2.5 py-1 sm:py-0.5 rounded-md font-mono tabular-nums border cursor-pointer ${
+                className={`px-2.5 py-1 sm:py-0.5 rounded-lg font-mono-num border cursor-pointer transition-colors ${
                   riskPercent === r
-                    ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                    : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                    ? 'border-amber-500/45 bg-amber-500/15 text-[var(--accent-primary)] font-semibold'
+                    : 'theme-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {r}%
@@ -380,16 +380,16 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
             ))}
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 mr-0.5">Lev:</span>
+            <span className="text-[var(--text-muted)] mr-0.5">Lev:</span>
             {[3, 5, 10, 20].filter((l) => l <= maxLeverage).map((l) => (
               <button
                 key={l}
                 type="button"
                 onClick={() => setLeverage(l)}
-                className={`px-2.5 py-1 sm:py-0.5 rounded-md font-mono tabular-nums border cursor-pointer ${
+                className={`px-2.5 py-1 sm:py-0.5 rounded-lg font-mono-num border cursor-pointer transition-colors ${
                   leverage === l
-                    ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                    : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                    ? 'border-amber-500/45 bg-amber-500/15 text-[var(--accent-primary)] font-semibold'
+                    : 'theme-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {l}x
@@ -402,14 +402,14 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] text-slate-400">Entry</label>
+              <label className="text-[11px] text-[var(--text-secondary)]">Entry</label>
               <button
                 type="button"
                 onClick={() => {
                   if (currentPrice > 0) setEntryPrice(String(currentPrice));
                   setSourceTag('MANUAL');
                 }}
-                className="text-[10px] text-amber-400 hover:underline cursor-pointer"
+                className="text-[10px] font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
               >
                 Market
               </button>
@@ -422,12 +422,12 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
                 setEntryPrice(e.target.value);
                 setSourceTag('MANUAL');
               }}
-              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-white/[0.08] rounded-lg text-slate-100 focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] text-red-400 mb-1">Stop Loss</label>
+            <label className="block text-[11px] font-medium text-[var(--bear-color)] mb-1">Stop Loss</label>
             <input
               type="number"
               step="any"
@@ -436,108 +436,108 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
                 setStopLoss(e.target.value);
                 setSourceTag('MANUAL');
               }}
-              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-red-500/30 rounded-lg text-slate-100 focus:outline-none focus:border-red-400"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--bear-color)]/35 rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--bear-color)]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] text-emerald-400 mb-1">TP 1</label>
+            <label className="block text-[11px] font-medium text-[var(--bull-color)] mb-1">TP 1</label>
             <input
               type="number"
               step="any"
               value={takeProfit1}
               onChange={(e) => setTakeProfit1(e.target.value)}
-              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-emerald-500/30 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/35 rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--bull-color)]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] text-emerald-400 mb-1">TP 2</label>
+            <label className="block text-[11px] font-medium text-[var(--bull-color)] mb-1">TP 2</label>
             <input
               type="number"
               step="any"
               value={takeProfit2}
               onChange={(e) => setTakeProfit2(e.target.value)}
-              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-emerald-500/30 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/35 rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--bull-color)]"
             />
           </div>
 
           <div className="col-span-2 sm:col-span-1">
-            <label className="block text-[11px] text-emerald-300 mb-1">TP 3</label>
+            <label className="block text-[11px] font-medium text-[var(--bull-color)] mb-1">TP 3</label>
             <input
               type="number"
               step="any"
               value={takeProfit3}
               onChange={(e) => setTakeProfit3(e.target.value)}
-              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono tabular-nums bg-[#0B0E14] border border-emerald-500/30 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400"
+              className="w-full px-2.5 py-2.5 sm:py-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/35 rounded-xl text-[var(--text-primary)] focus:outline-none focus:border-[var(--bull-color)]"
             />
           </div>
         </div>
 
         {/* Computed Sizing Summary */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/[0.07] font-mono tabular-nums">
-          <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
-            <div className="text-[11px] text-slate-400">Ukuran Posisi</div>
-            <div className="text-sm font-semibold text-slate-100 mt-0.5 truncate">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border-subtle)] font-mono-num">
+          <div className="p-2.5 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-[11px] text-[var(--text-secondary)] font-sans">Ukuran Posisi</div>
+            <div className="text-sm font-bold text-[var(--text-primary)] mt-0.5 truncate">
               {calc.qty.toFixed(4)} {instrument?.baseCoin || symbol.replace('USDT', '')}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-[var(--text-muted)]">
               Notional ${calc.notionalUsdt.toFixed(2)}
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
-            <div className="text-[11px] text-slate-400">Margin Dibutuhkan</div>
-            <div className="text-sm font-semibold text-slate-100 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-[11px] text-[var(--text-secondary)] font-sans">Margin Dibutuhkan</div>
+            <div className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
               ${calc.marginRequired.toFixed(2)}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-[var(--text-muted)]">
               {equityUsdt > 0 ? ((calc.marginRequired / equityUsdt) * 100).toFixed(1) : '0.0'}% dari modal
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
-            <div className="text-[11px] text-slate-400">Estimasi Likuidasi</div>
-            <div className="text-sm font-semibold text-amber-400 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-[11px] text-[var(--text-secondary)] font-sans">Estimasi Likuidasi</div>
+            <div className="text-sm font-bold text-[var(--accent-primary)] mt-0.5">
               {formatPrice(calc.estLiqPrice, tickSize)}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-[var(--text-muted)]">
               Jarak SL {calc.slPct.toFixed(2)}%
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
-            <div className="text-[11px] text-slate-400">R:R (TP2) & Break-even</div>
-            <div className="text-sm font-semibold text-emerald-400 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-[11px] text-[var(--text-secondary)] font-sans">R:R (TP2) & Break-even</div>
+            <div className="text-sm font-bold text-[var(--bull-color)] mt-0.5">
               1 : {calc.rrTp2.toFixed(2)}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-[var(--text-muted)]">
               Min Winrate {calc.breakEvenWinRate.toFixed(1)}%
             </div>
           </div>
         </div>
 
         {/* Projected PnL Breakdown */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono tabular-nums bg-[#0B0E14] p-3 rounded-lg border border-white/[0.07]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono-num bg-[var(--bg-surface-elevated)] p-3 rounded-xl border border-[var(--border-subtle)]">
           <div>
-            <span className="text-slate-400 block text-[11px]">Maks Rugi (SL)</span>
-            <span className="text-red-400 font-semibold">-${calc.riskUsdt.toFixed(2)}</span>
+            <span className="text-[var(--text-secondary)] font-sans block text-[11px]">Maks Rugi (SL)</span>
+            <span className="text-[var(--bear-color)] font-semibold">-${calc.riskUsdt.toFixed(2)}</span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[11px]">Profit TP1</span>
-            <span className="text-emerald-400 font-semibold">
+            <span className="text-[var(--text-secondary)] font-sans block text-[11px]">Profit TP1</span>
+            <span className="text-[var(--bull-color)] font-semibold">
               {calc.pnlTp1 >= 0 ? `+$${calc.pnlTp1.toFixed(2)}` : `-$${Math.abs(calc.pnlTp1).toFixed(2)}`}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[11px]">Profit TP2</span>
-            <span className="text-emerald-400 font-semibold">
+            <span className="text-[var(--text-secondary)] font-sans block text-[11px]">Profit TP2</span>
+            <span className="text-[var(--bull-color)] font-semibold">
               {calc.pnlTp2 >= 0 ? `+$${calc.pnlTp2.toFixed(2)}` : `-$${Math.abs(calc.pnlTp2).toFixed(2)}`}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[11px]">Profit TP3</span>
-            <span className="text-emerald-300 font-semibold">
+            <span className="text-[var(--text-secondary)] font-sans block text-[11px]">Profit TP3</span>
+            <span className="text-[var(--bull-color)] font-semibold">
               {calc.pnlTp3 >= 0 ? `+$${calc.pnlTp3.toFixed(2)}` : `-$${Math.abs(calc.pnlTp3).toFixed(2)}`}
             </span>
           </div>
@@ -545,16 +545,16 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
 
         {/* Risk Guardrail Warnings */}
         {calc.warnings.length > 0 ? (
-          <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 space-y-1">
+          <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-1">
             {calc.warnings.map((w, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-xs text-amber-200">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+              <div key={idx} className="flex items-start gap-2 text-xs text-[var(--accent-primary)] font-medium">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{w}</span>
               </div>
             ))}
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-xs text-emerald-400">
+          <div className="flex items-center gap-2 text-xs text-[var(--bull-color)] font-medium">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>Parameter risiko lolos guardrail: SL aman dari likuidasi dan ukuran posisi terukur.</span>
           </div>
@@ -562,7 +562,7 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
 
         {/* Action Button */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
-          <div className="text-xs text-emerald-400 flex items-center gap-1.5 min-h-[20px]">
+          <div className="text-xs text-[var(--bull-color)] flex items-center gap-1.5 min-h-[20px]">
             {feedbackMsg && (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -574,7 +574,7 @@ export const RiskManagementPanel: React.FC<RiskManagementPanelProps> = ({
             type="button"
             disabled={!calc.isValidOrder}
             onClick={handleOpenSimulation}
-            className="w-full sm:w-auto px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-ai-cta w-full sm:w-auto px-4 py-2.5 sm:py-2 text-xs rounded-xl active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             Catat ke Simulasi Posisi Live
           </button>

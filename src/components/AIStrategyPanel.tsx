@@ -57,10 +57,10 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 }) => {
   const actionColor =
     strategy?.action === 'LONG'
-      ? 'text-emerald-400'
+      ? 'text-[var(--bull-color)]'
       : strategy?.action === 'SHORT'
-        ? 'text-red-400'
-        : 'text-amber-400';
+        ? 'text-[var(--bear-color)]'
+        : 'text-[var(--accent-primary)]';
 
   const trendLabel =
     strategy?.trend === 'BULLISH'
@@ -70,14 +70,14 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
         : 'Konsolidasi (Sideways)';
 
   return (
-    <section className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden flex flex-col">
+    <section className="theme-card rounded-2xl overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Strategi AI & Konfirmasi Multi-Timeframe
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Dihitung dari stream WebSocket, orderbook imbalance, dan sinkronisasi tren 15m · 1j · 4j
           </p>
         </div>
@@ -86,10 +86,10 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
           <button
             type="button"
             onClick={onToggleAutoAnalyze}
-            className={`flex-1 sm:flex-none px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-3 py-2 sm:py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               autoAnalyze
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-white/[0.08] bg-[#0B0E14] text-slate-400 hover:text-slate-200'
+                ? 'border-[var(--bull-color)]/40 bg-[var(--bull-bg)] text-[var(--bull-color)] font-semibold'
+                : 'theme-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Auto WebSocket: {autoAnalyze ? 'Aktif' : 'Nonaktif'}
@@ -99,7 +99,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             type="button"
             onClick={onRunManualAnalysis}
             disabled={analyzing}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-ai-cta flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs rounded-xl disabled:opacity-50 transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${analyzing ? 'animate-spin' : ''}`} />
             <span>{analyzing ? 'Menganalisis...' : 'Analisis Sekarang'}</span>
@@ -109,7 +109,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
       {/* Multi-Timeframe Alignment Strip */}
       {mtfSummaries.length > 0 && (
-        <div className="grid grid-cols-3 divide-x divide-white/[0.07] border-b border-white/[0.07] bg-[#0E121A] text-xs font-mono tabular-nums">
+        <div className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-xs font-mono-num">
           {mtfSummaries.map((tf) => {
             const trendText =
               tf.trend === 'BULLISH'
@@ -119,18 +119,18 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                   : 'Sideways';
             const trendCls =
               tf.trend === 'BULLISH'
-                ? 'text-emerald-400'
+                ? 'text-[var(--bull-color)]'
                 : tf.trend === 'BEARISH'
-                  ? 'text-red-400'
-                  : 'text-amber-400';
+                  ? 'text-[var(--bear-color)]'
+                  : 'text-[var(--accent-primary)]';
 
             return (
               <div key={tf.interval} className="px-2.5 sm:px-4 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="text-slate-400 font-sans">TF {tf.label}</span>
+                  <span className="text-[var(--text-secondary)] font-sans">TF {tf.label}</span>
                   <span className={`font-semibold font-sans ${trendCls}`}>{trendText}</span>
                 </div>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[var(--text-muted)]">
                   RSI {tf.rsi14 !== null ? tf.rsi14.toFixed(0) : '—'}
                 </span>
               </div>
@@ -142,15 +142,15 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
       {/* Body */}
       <div className="p-3.5 sm:p-4 space-y-4">
         {error && (
-          <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-xs text-red-300 flex items-start justify-between gap-3">
+          <div className="p-3 rounded-xl border border-[var(--bear-color)]/35 bg-[var(--bear-bg)] text-xs text-[var(--bear-color)] flex items-start justify-between gap-3">
             <div className="flex items-start gap-2">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
             <button
               type="button"
               onClick={onRunManualAnalysis}
-              className="text-xs font-medium text-red-200 underline hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="text-xs font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Coba Lagi
             </button>
@@ -159,11 +159,11 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
         {analyzing && !strategy && (
           <div className="space-y-3 py-4">
-            <div className="h-5 w-48 bg-[#1E2534] rounded animate-pulse" />
-            <div className="h-16 w-full bg-[#1E2534] rounded animate-pulse" />
+            <div className="h-5 w-48 bg-[var(--bg-pill)] rounded animate-pulse" />
+            <div className="h-16 w-full bg-[var(--bg-pill)] rounded-xl animate-pulse" />
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {Array.from({ length: 5 }).map((_, idx) => (
-                <div key={idx} className="h-14 bg-[#1E2534] rounded-lg animate-pulse" />
+                <div key={idx} className="h-14 bg-[var(--bg-pill)] rounded-xl animate-pulse" />
               ))}
             </div>
           </div>
@@ -171,13 +171,13 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
         {!analyzing && !strategy && !error && (
           <div className="py-8 text-center space-y-3">
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-[var(--text-secondary)]">
               Menunggu data WebSocket stabil untuk menghasilkan sinyal strategi AI.
             </p>
             <button
               type="button"
               onClick={onRunManualAnalysis}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
+              className="btn-ai-cta px-4 py-2 text-xs rounded-xl transition-all cursor-pointer"
             >
               Jalankan Analisis AI
             </button>
@@ -187,10 +187,10 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
         {strategy && (
           <>
             {/* Primary Decision Banner */}
-            <div className="flex flex-wrap items-start justify-between gap-3.5 pb-4 border-b border-white/[0.07]">
+            <div className="flex flex-wrap items-start justify-between gap-3.5 pb-4 border-b border-[var(--border-subtle)]">
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
-                  <span>{strategy.symbol}</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-secondary)]">
+                  <span className="font-semibold text-[var(--text-primary)]">{strategy.symbol}</span>
                   <span aria-hidden="true">·</span>
                   <span>{trendLabel}</span>
                   <span aria-hidden="true">·</span>
@@ -198,7 +198,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                   {strategy.generatedAt && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
+                      <span className="font-mono-num">
                         {formatTimeInZone(strategy.generatedAt, timezone, true)} ({getTimezoneDisplayLabel(timezone)})
                       </span>
                     </>
@@ -212,28 +212,28 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                     {strategy.action === 'WAIT' && <Minus className="w-5 h-5" />}
                     <span>Rekomendasi: {strategy.action}</span>
                   </span>
-                  <span className="text-xs font-mono tabular-nums text-slate-300">
+                  <span className="text-xs font-mono-num text-[var(--text-secondary)]">
                     Keyakinan {strategy.confidence}% · R:R 1:{strategy.riskRewardRatio.toFixed(2)}
                   </span>
                 </div>
 
-                <p className="text-xs font-medium text-slate-200">{strategy.setupName}</p>
+                <p className="text-xs font-medium text-[var(--text-primary)]">{strategy.setupName}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => onCreateAlertsFromStrategy(strategy)}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium rounded-lg border border-white/[0.08] bg-[#0B0E14] text-slate-200 hover:border-amber-500/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="theme-pill flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium rounded-xl text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <BellPlus className="w-3.5 h-3.5 text-amber-400" />
+                  <BellPlus className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                   <span>Pasang Alert TP/SL</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onApplyToRiskCalculator(strategy)}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-xl border border-amber-500/45 bg-amber-500/15 text-[var(--accent-primary)] hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Terapkan ke Risiko</span>
@@ -242,54 +242,54 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             </div>
 
             {/* AI Recommended Price Levels Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 font-mono tabular-nums">
-              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-white/[0.07]">
-                <div className="text-[11px] text-slate-400">Entry Disarankan</div>
-                <div className="text-sm font-semibold text-amber-400 mt-0.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 font-mono-num">
+              <div className="p-3 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
+                <div className="text-[11px] text-[var(--text-secondary)] font-sans">Entry Disarankan</div>
+                <div className="text-sm font-bold text-[var(--accent-primary)] mt-0.5">
                   {formatPrice(strategy.entryPrice, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
                   Zona {formatPrice(strategy.entryZoneLow, tickSize)} –{' '}
                   {formatPrice(strategy.entryZoneHigh, tickSize)}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-red-500/25">
-                <div className="text-[11px] text-red-400">Stop Loss (SL)</div>
-                <div className="text-sm font-semibold text-red-400 mt-0.5">
+              <div className="p-3 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--bear-color)]/30">
+                <div className="text-[11px] text-[var(--bear-color)] font-sans font-medium">Stop Loss (SL)</div>
+                <div className="text-sm font-bold text-[var(--bear-color)] mt-0.5">
                   {formatPrice(strategy.stopLoss, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                   {calcPctDiff(strategy.stopLoss, strategy.entryPrice)} dari entry
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25">
-                <div className="text-[11px] text-emerald-400">Take Profit 1</div>
-                <div className="text-sm font-semibold text-emerald-400 mt-0.5">
+              <div className="p-3 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/30">
+                <div className="text-[11px] text-[var(--bull-color)] font-sans font-medium">Take Profit 1</div>
+                <div className="text-sm font-bold text-[var(--bull-color)] mt-0.5">
                   {formatPrice(strategy.takeProfit1, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                   {calcPctDiff(strategy.takeProfit1, strategy.entryPrice)} dari entry
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25">
-                <div className="text-[11px] text-emerald-400">Take Profit 2</div>
-                <div className="text-sm font-semibold text-emerald-400 mt-0.5">
+              <div className="p-3 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/30">
+                <div className="text-[11px] text-[var(--bull-color)] font-sans font-medium">Take Profit 2</div>
+                <div className="text-sm font-bold text-[var(--bull-color)] mt-0.5">
                   {formatPrice(strategy.takeProfit2, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                   {calcPctDiff(strategy.takeProfit2, strategy.entryPrice)} dari entry
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#0E121A] border border-emerald-500/25 col-span-2 sm:col-span-1">
-                <div className="text-[11px] text-emerald-300">Take Profit 3</div>
-                <div className="text-sm font-semibold text-emerald-300 mt-0.5">
+              <div className="p-3 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--bull-color)]/30 col-span-2 sm:col-span-1">
+                <div className="text-[11px] text-[var(--bull-color)] font-sans font-medium">Take Profit 3</div>
+                <div className="text-sm font-bold text-[var(--bull-color)] mt-0.5">
                   {formatPrice(strategy.takeProfit3, tickSize)}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                   {calcPctDiff(strategy.takeProfit3, strategy.entryPrice)} dari entry
                 </div>
               </div>
@@ -298,18 +298,18 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
             {/* Thesis & Risk Guidance */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
               <div className="space-y-2.5">
-                <p className="text-xs leading-relaxed text-slate-200">{strategy.summary}</p>
-                <div className="text-xs text-slate-400 space-y-1">
+                <p className="text-xs leading-relaxed text-[var(--text-primary)]">{strategy.summary}</p>
+                <div className="text-xs text-[var(--text-secondary)] space-y-1">
                   <div>
-                    <span className="text-slate-300 font-medium">Struktur Pasar:</span>{' '}
+                    <span className="text-[var(--text-primary)] font-semibold">Struktur Pasar:</span>{' '}
                     {strategy.marketStructure}
                   </div>
                   <div>
-                    <span className="text-slate-300 font-medium">Aturan Trailing Stop:</span>{' '}
+                    <span className="text-[var(--text-primary)] font-semibold">Aturan Trailing Stop:</span>{' '}
                     {strategy.trailingStopRule}
                   </div>
                   <div>
-                    <span className="text-slate-300 font-medium">Invalidasi Setup:</span>{' '}
+                    <span className="text-[var(--text-primary)] font-semibold">Invalidasi Setup:</span>{' '}
                     {strategy.invalidationCondition}
                   </div>
                 </div>
@@ -317,8 +317,8 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
 
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <div className="font-medium text-slate-300 mb-1">Faktor Konfirmasi Live</div>
-                  <ul className="space-y-1 text-slate-400 list-disc pl-4">
+                  <div className="font-semibold text-[var(--text-primary)] mb-1">Faktor Konfirmasi Live</div>
+                  <ul className="space-y-1 text-[var(--text-secondary)] list-disc pl-4">
                     {strategy.keyFactors.map((factor, idx) => (
                       <li key={idx}>{factor}</li>
                     ))}
@@ -326,9 +326,9 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                 </div>
 
                 {strategy.riskWarnings.length > 0 && (
-                  <div className="pt-2 border-t border-white/[0.07]">
-                    <div className="font-medium text-amber-300 mb-1">Catatan Risiko & Guardrail</div>
-                    <ul className="space-y-1 text-slate-400 list-disc pl-4">
+                  <div className="pt-2 border-t border-[var(--border-subtle)]">
+                    <div className="font-semibold text-[var(--accent-primary)] mb-1">Catatan Risiko & Guardrail</div>
+                    <ul className="space-y-1 text-[var(--text-secondary)] list-disc pl-4">
                       {strategy.riskWarnings.map((warn, idx) => (
                         <li key={idx}>{warn}</li>
                       ))}
@@ -336,7 +336,7 @@ export const AIStrategyPanel: React.FC<AIStrategyPanelProps> = ({
                   </div>
                 )}
 
-                <div className="pt-1 text-[11px] font-mono tabular-nums text-slate-500">
+                <div className="pt-1 text-[11px] font-mono-num text-[var(--text-muted)]">
                   Saran Manajemen Modal: Risiko {strategy.recommendedRiskPercent}% · Leverage{' '}
                   {strategy.recommendedLeverage}x · Harga saat analisis{' '}
                   {formatPrice(currentPrice, tickSize)}

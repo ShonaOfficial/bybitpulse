@@ -5,6 +5,8 @@ import {
   BookOpen,
   Compass,
   SlidersHorizontal,
+  Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { AIStrategyPanel } from './components/AIStrategyPanel';
@@ -16,6 +18,7 @@ import { OrderbookAndTrades } from './components/OrderbookAndTrades';
 import { PaperPositionsPanel } from './components/PaperPositionsPanel';
 import { PriceAlertsPanel } from './components/PriceAlertsPanel';
 import { RiskManagementPanel } from './components/RiskManagementPanel';
+import { ThemeSwitcher, type UiThemeStyle } from './components/ThemeSwitcher';
 import { useBybitMarket } from './hooks/useBybitMarket';
 import type {
   AIStrategyRecommendation,
@@ -34,8 +37,20 @@ const WATCHLIST_KEY = 'bybit_pulse_watchlist_v1';
 const ALERTS_KEY = 'bybit_pulse_alerts_v1';
 const SOUND_KEY = 'bybit_pulse_sound_v1';
 const TIMEZONE_KEY = 'bybit_pulse_timezone_v1';
+const UI_THEME_KEY = 'bybit_pulse_ui_theme_v1';
 
 export default function App() {
+  const [uiTheme, setUiTheme] = useState<UiThemeStyle>(() => {
+    try {
+      const saved = localStorage.getItem(UI_THEME_KEY);
+      if (saved === 'dark-neon' || saved === 'neumorphism' || saved === 'glassmorphism') {
+        return saved;
+      }
+      return 'dark-neon';
+    } catch {
+      return 'dark-neon';
+    }
+  });
   const [symbol, setSymbol] = useState<string>('BTCUSDT');
   const [category, setCategory] = useState<BybitCategory>('linear');
   const [interval, setInterval] = useState<BybitInterval>('15');
@@ -49,6 +64,9 @@ export default function App() {
     seq: number;
   } | null>(null);
   const [mobileTab, setMobileTab] = useState<'chart' | 'ai_risk' | 'market' | 'journal'>('chart');
+  const [activeDesktopNav, setActiveDesktopNav] = useState<
+    'grafik' | 'screener-pasar' | 'manajemen-risiko' | 'backtest-jurnal'
+  >('grafik');
 
   const [watchlistKeys, setWatchlistKeys] = useState<string[]>(() => {
     try {
@@ -135,6 +153,16 @@ export default function App() {
       // ignore
     }
   }, [timezone]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', uiTheme);
+    document.documentElement.classList.toggle('dark', uiTheme === 'dark-neon');
+    try {
+      localStorage.setItem(UI_THEME_KEY, uiTheme);
+    } catch {
+      // ignore
+    }
+  }, [uiTheme]);
 
   const lastAnalyzedPriceRef = useRef<number>(0);
   const lastAnalyzedAtRef = useRef<number>(0);
@@ -559,75 +587,110 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] text-slate-100 flex flex-col">
-      {/* Strict 3-Zone Top Navigation Bar (Desktop Sticky Glass, Mobile Compact) */}
-      <header className="md:sticky md:top-0 z-30 border-b border-white/[0.07] bg-[#0B0E14]/90 backdrop-blur-md">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
+    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col relative">
+      {/* Latar Blob Pastel untuk Mode Glassmorphism */}
+      <div className="glass-blobs" aria-hidden="true">
+        <div className="blob w-[420px] h-[420px] bg-purple-300 top-[-80px] left-[-60px]" />
+        <div
+          className="blob w-[380px] h-[380px] bg-pink-200 top-[25%] right-[-50px]"
+          style={{ animationDelay: '-5s' }}
+        />
+        <div
+          className="blob w-[460px] h-[460px] bg-sky-200 bottom-[-100px] left-[30%]"
+          style={{ animationDelay: '-10s' }}
+        />
+      </div>
+
+      {/* Top Navigation Bar */}
+      <header className="md:sticky md:top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl relative">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {/* Brand Logo */}
           <a
             href="#grafik"
-            onClick={() => setMobileTab('chart')}
-            className="text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+            onClick={() => {
+              setMobileTab('chart');
+              setActiveDesktopNav('grafik');
+            }}
+            className="flex items-center gap-2.5 shrink-0 whitespace-nowrap"
           >
-            Bybit Pulse
+            <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-md shrink-0">
+              <TrendingUp className="w-5 h-5" strokeWidth={2.4} />
+            </span>
+            <span className="font-display font-extrabold text-lg tracking-tight text-[var(--text-primary)]">
+              Bybit <span className="text-[var(--accent-primary)]">Pulse</span>
+            </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
-            <a
-              href="#grafik"
-              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Grafik & AI
-            </a>
-            <a
-              href="#screener-pasar"
-              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Screener Pasar
-            </a>
-            <a
-              href="#manajemen-risiko"
-              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Risiko & Alert
-            </a>
-            <a
-              href="#backtest-jurnal"
-              className="hover:text-slate-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Backtest & Jurnal
-            </a>
+          {/* Center Navigation Menu */}
+          <nav className="hidden lg:flex items-center gap-1.5 bg-[var(--bg-pill)]/60 p-1 rounded-2xl border border-[var(--border-subtle)]">
+            {(
+              [
+                { id: 'grafik', label: 'Grafik & AI' },
+                { id: 'screener-pasar', label: 'Screener Pasar' },
+                { id: 'manajemen-risiko', label: 'Risiko & Alert' },
+                { id: 'backtest-jurnal', label: 'Backtest & Jurnal' },
+              ] as const
+            ).map((navItem) => {
+              const active = activeDesktopNav === navItem.id;
+              return (
+                <a
+                  key={navItem.id}
+                  href={`#${navItem.id}`}
+                  onClick={() => setActiveDesktopNav(navItem.id)}
+                  className={`px-4 py-1.5 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] shadow-sm'
+                      : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {navItem.label}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center shrink-0">
+          {/* Right Controls: Gaya Tampilan + Analisis AI CTA */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <ThemeSwitcher theme={uiTheme} onChange={setUiTheme} />
+
             <button
               type="button"
               onClick={() => {
                 runAiAnalysis('MANUAL');
                 setMobileTab('ai_risk');
+                setTimeout(() => {
+                  document
+                    .getElementById('strategi-ai')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 80);
               }}
               disabled={analyzing || candles.length < 20}
-              className="px-3.5 sm:px-4 py-2 min-h-[38px] text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-ai-cta px-3.5 sm:px-4 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm inline-flex items-center gap-1.5 active:scale-[0.98] disabled:opacity-50 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {analyzing ? 'Menganalisis...' : 'Analisis AI Sekarang'}
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span className="hidden xs:inline sm:inline">
+                {analyzing ? 'Menganalisis...' : 'Analisis AI Sekarang'}
+              </span>
+              <span className="xs:hidden sm:hidden">{analyzing ? 'AI...' : 'Analisis AI'}</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Trading Terminal Workspace */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4">
+      <main className="relative z-10 flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
         {/* Live Price Alert Notification Banner */}
         {recentAlertBanner && (
-          <div className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/12 text-xs text-amber-200">
+          <div className="theme-card flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-2xl border-amber-500/40 text-xs text-[var(--text-primary)]">
             <div className="flex items-center gap-2 min-w-0">
-              <BellRing className="w-4 h-4 text-amber-400 shrink-0" />
+              <BellRing className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
               <span className="truncate sm:whitespace-normal">{recentAlertBanner}</span>
             </div>
             <button
               type="button"
               onClick={() => setRecentAlertBanner(null)}
               aria-label="Tutup notifikasi alert"
-              className="p-1.5 text-amber-300 hover:text-white shrink-0 cursor-pointer"
+              className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -659,9 +722,9 @@ export default function App() {
           id="grafik"
           className={`${
             mobileTab === 'chart' ? 'grid' : 'hidden md:grid'
-          } grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4 items-stretch`}
+          } grid-cols-1 xl:grid-cols-12 gap-4 items-stretch`}
         >
-          <div className="xl:col-span-9">
+          <div className="xl:col-span-8">
             <CandlestickChart
               symbol={symbol}
               category={category}
@@ -677,22 +740,34 @@ export default function App() {
               loading={loadingInitial}
               timezone={timezone}
               onTimezoneChange={setTimezone}
+              uiTheme={uiTheme}
             />
           </div>
 
-          <div className="xl:col-span-3">
-            <OrderbookAndTrades
-              orderbook={orderbook}
-              trades={trades}
-              takerFlow={takerFlow}
-              lastPrice={currentPrice}
-              tickSize={instrument?.tickSize}
-              timezone={timezone}
-              onSelectPrice={(price) => {
-                setSelectedOrderbookPrice((prev) => ({ price, seq: (prev?.seq ?? 0) + 1 }));
-                setMobileTab('ai_risk');
-              }}
-            />
+          <div className="xl:col-span-4 relative">
+            <div className="xl:absolute xl:inset-0">
+              <OrderbookAndTrades
+                orderbook={orderbook}
+                trades={trades}
+                takerFlow={takerFlow}
+                lastPrice={currentPrice}
+                tickSize={instrument?.tickSize}
+                timezone={timezone}
+                onSelectPrice={(price) => {
+                  setSelectedOrderbookPrice((prev) => ({ price, seq: (prev?.seq ?? 0) + 1 }));
+                  setMobileTab('ai_risk');
+                }}
+                strategy={strategy}
+                onJumpToAi={() => {
+                  setMobileTab('ai_risk');
+                  setTimeout(() => {
+                    document
+                      .getElementById('strategi-ai')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                  }, 60);
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -794,8 +869,8 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer className="border-t border-white/[0.07] bg-[#0E121A] py-4 pb-20 md:pb-4 mt-4">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4 pb-20 md:pb-4 mt-4 backdrop-blur-xl">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <span>Bybit Pulse · Data Publik Real-Time Bybit v5 tanpa login API pribadi</span>
           <span>Analisis AI & backtest bersifat edukatif dan alat bantu manajemen risiko, bukan saran finansial mutlak.</span>
         </div>
@@ -804,7 +879,7 @@ export default function App() {
       {/* Mobile Fixed Thumb-Zone Bottom Navigation (< 15% Viewport Height) */}
       <nav
         aria-label="Navigasi Mobile"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E121A]/95 backdrop-blur-md border-t border-white/[0.08] pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-surface)] backdrop-blur-xl border-t border-[var(--border-subtle)] pb-safe"
       >
         <div className="grid grid-cols-4 h-14">
           {(
@@ -830,7 +905,9 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className={`flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                  active ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
+                  active
+                    ? 'text-[var(--accent-primary)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
